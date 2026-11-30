@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { Timer } from './Timer';
 import type { BloomLevel } from '../types';
 
@@ -24,38 +25,88 @@ export const QuestionCard: React.FC<QuestionCardProps> = ({
   const isDark = variant === 'dark';
 
   return (
-    <div
-      className={`rounded-3xl p-5 transition-all ${
-        isDark
-          ? 'bg-[#191945] border border-white/10 shadow-[0_12px_32px_rgba(0,0,0,0.28)]'
-          : 'bg-white border border-slate-200/80 shadow-[0_8px_24px_rgba(15,23,42,0.06)]'
-      }`}
-    >
+    <View style={[styles.card, isDark ? styles.cardDark : styles.cardLight]}>
       {(subject || bloom) && (
-        <div
-          className={`flex items-center gap-2 text-xs font-medium mb-3 ${
-            isDark ? 'text-slate-300' : 'text-slate-500'
-          }`}
-        >
-          {subject && <span>{subject}</span>}
-          {subject && bloom && <span aria-hidden="true">·</span>}
-          {bloom && <span>Level {bloom}</span>}
-        </div>
+        <View style={styles.metaRow}>
+          {subject ? (
+            <Text style={[styles.metaText, isDark ? styles.metaDark : styles.metaLight]}>
+              {subject}
+            </Text>
+          ) : null}
+          {subject && bloom ? (
+            <Text style={[styles.metaText, isDark ? styles.metaDark : styles.metaLight]}>·</Text>
+          ) : null}
+          {bloom ? (
+            <Text style={[styles.metaText, isDark ? styles.metaDark : styles.metaLight]}>
+              Level {bloom}
+            </Text>
+          ) : null}
+        </View>
       )}
 
-      <p
-        className={`font-display text-[18px] leading-[1.45] font-semibold tracking-tight ${
-          isDark ? 'text-white' : 'text-slate-900'
-        }`}
-      >
+      <Text style={[styles.questionText, isDark ? styles.textDark : styles.textLight]}>
         {questionText}
-      </p>
+      </Text>
 
-      {showTimer && typeof secondsLeft === 'number' && typeof totalSeconds === 'number' && (
-        <div className="mt-4 pt-3.5 border-t border-white/10">
+      {showTimer && typeof secondsLeft === 'number' && typeof totalSeconds === 'number' ? (
+        <View style={styles.timerWrap}>
           <Timer secondsLeft={secondsLeft} totalSeconds={totalSeconds} />
-        </div>
-      )}
-    </div>
+        </View>
+      ) : null}
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 24,
+    padding: 20,
+    borderWidth: 1,
+  },
+  cardDark: {
+    backgroundColor: '#191945',
+    borderColor: 'rgba(255,255,255,0.1)',
+    shadowColor: '#000000',
+    shadowOpacity: 0.28,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 5,
+  },
+  cardLight: {
+    backgroundColor: '#FFFFFF',
+    borderColor: 'rgba(226,232,240,0.8)',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginBottom: 12,
+  },
+  metaText: {
+    fontSize: 12,
+    fontWeight: '500',
+  },
+  metaDark: {
+    color: '#CBD5E1',
+  },
+  metaLight: {
+    color: '#64748B',
+  },
+  questionText: {
+    fontSize: 18,
+    lineHeight: 26,
+    fontWeight: '700',
+  },
+  textDark: {
+    color: '#FFFFFF',
+  },
+  textLight: {
+    color: '#0F172A',
+  },
+  timerWrap: {
+    marginTop: 16,
+    paddingTop: 14,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+  },
+});

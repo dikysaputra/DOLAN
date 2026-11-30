@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import mockData from '../data/mockData.json';
 import questionsData from '../data/questions.json';
 import type {
@@ -27,31 +28,112 @@ const ALL_QUESTIONS: Question[] = [
 
 const QUESTION_MAP = new Map<string, Question>(ALL_QUESTIONS.map((q) => [q.id, q]));
 
-function safeReadStorage<T>(key: string, fallback: T): T {
-  try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
-  }
+interface RebutSawahState {
+  grid: GridTile[][];
+  teams: TeamInfo[];
+  round: number;
 }
 
-function safeWriteStorage<T>(key: string, value: T): void {
+function createInitialGridAndTeams(): RebutSawahState {
+  const pointMatrix = [
+    [100, 200, 100, 200, 100],
+    [200, 300, 200, 300, 200],
+    [100, 200, 500, 200, 100],
+    [200, 300, 200, 300, 200],
+    [100, 200, 100, 200, 100],
+  ];
+
+  const initialOwners: Record<string, TeamId> = {
+    '0-0': 'A',
+    '0-1': 'A',
+    '1-0': 'A',
+    '0-4': 'B',
+    '1-4': 'B',
+    '4-0': 'C',
+    '3-0': 'C',
+    '4-4': 'D',
+    '4-3': 'D',
+  };
+
+  const grid: GridTile[][] = pointMatrix.map((rowVals, r) =>
+    rowVals.map((pts, c) => {
+      const key = `${r}-${c}`;
+      return {
+        row: r,
+        col: c,
+        coordLabel: `${r + 1}-${c + 1}`,
+        points: pts,
+        owner: initialOwners[key] ?? null,
+        isLumbung: r === 2 && c === 2,
+      };
+    })
+  );
+
+  const teams = (mockData.teams as TeamInfo[]).map((t) => ({ ...t }));
+  return { grid, teams, round: 1 };
+}
+
+// In-memory store synced with AsyncStorage so UI reads stay synchronous and responsive.
+let studentOverride: Partial<StudentProfile> = {};
+let practiceProgress: Record<string, number> = {};
+let notificationsCache: NotificationItem[] = (mockData.notifications as NotificationItem[]).map(
+  (n) => ({ ...n })
+);
+let rebutSawahCache: RebutSawahState = createInitialGridAndTeams();
+
+const listeners = new Set<() => void>();
+
+function notifyListeners(): void {
+  listeners.forEach((cb) => cb());
+}
+
+async function persistItem<T>(key: string, value: T): Promise<void> {
   try {
-    localStorage.setItem(key, JSON.stringify(value));
+    await AsyncStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage quota errors in private mode
+    // Ignore storage write errors
   }
 }
 
 export const gameService = {
+  subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
+
+  async hydrate(): Promise<void> {
+    try {
+      const [rawStudent, rawPractice, rawNotif, rawSawah] = await Promise.all([
+        AsyncStorage.getItem(STORAGE_KEYS.STUDENT),
+        AsyncStorage.getItem(STORAGE_KEYS.PRACTICE),
+        AsyncStorage.getItem(STORAGE_KEYS.NOTIFICATIONS),
+        AsyncStorage.getItem(STORAGE_KEYS.REBUT_SAWAH),
+      ]);
+
+      if (rawStudent) {
+        studentOverride = JSON.parse(rawStudent) as Partial<StudentProfile>;
+      }
+      if (rawPractice) {
+        practiceProgress = JSON.parse(rawPractice) as Record<string, number>;
+      }
+      if (rawNotif) {
+        notificationsCache = JSON.parse(rawNotif) as NotificationItem[];
+      }
+      if (rawSawah) {
+        rebutSawahCache = JSON.parse(rawSawah) as RebutSawahState;
+      }
+      notifyListeners();
+    } catch {
+      // Fallback gracefully to bundled mockData
+    }
+  },
+
   // --- Student Profile ---
   getStudentProfile(): StudentProfile {
     const base = mockData.student as StudentProfile;
-    const saved = safeReadStorage<Partial<StudentProfile>>(STORAGE_KEYS.STUDENT, {});
-    const merged = { ...base, ...saved };
-    // Recompute rank dynamically from leaderboard
+    const merged = { ...base, ...studentOverride };
     const board = this.getLeaderboardRaw(merged);
     const entry = board.findIndex((item) => item.isCurrentUser);
     return {
@@ -67,18 +149,25 @@ export const gameService = {
       ...current,
       nickname: cleaned,
     };
-    safeWriteStorage(STORAGE_KEYS.STUDENT, updated);
+    studentOverride = updated;
+    void persistItem(STORAGE_KEYS.STUDENT, updated);
+    notifyListeners();
     return updated;
   },
 
-  recordSessionResult(pointsEarned: number, correctCount: number, totalQuestions: number): StudentProfile {
+  recordSessionResult(
+    pointsEarned: number,
+    correctCount: number,
+    totalQuestions: number
+  ): StudentProfile {
     const current = this.getStudentProfile();
     const prevAnswered = current.sessionsPlayed * 10;
     const prevCorrect = Math.round((current.accuracy / 100) * prevAnswered);
     const nextTotalAnswered = prevAnswered + totalQuestions;
-    const nextAccuracy = nextTotalAnswered > 0
-      ? Math.min(99, Math.round(((prevCorrect + correctCount) / nextTotalAnswered) * 100))
-      : current.accuracy;
+    const nextAccuracy =
+      nextTotalAnswered > 0
+        ? Math.min(99, Math.round(((prevCorrect + correctCount) / nextTotalAnswered) * 100))
+        : current.accuracy;
 
     const updated: StudentProfile = {
       ...current,
@@ -87,7 +176,9 @@ export const gameService = {
       accuracy: nextAccuracy,
       sessionsPlayed: current.sessionsPlayed + 1,
     };
-    safeWriteStorage(STORAGE_KEYS.STUDENT, updated);
+    studentOverride = updated;
+    void persistItem(STORAGE_KEYS.STUDENT, updated);
+    notifyListeners();
     return this.getStudentProfile();
   },
 
@@ -109,7 +200,10 @@ export const gameService = {
   validateRoomCode(rawCode: string): { valid: boolean; room?: LiveRoom; error?: string } {
     const digits = this.normalizeRoomCode(rawCode);
     if (digits.length === 0) {
-      return { valid: false, error: 'Masukkan kode room 6 digit dari smartboard terlebih dahulu.' };
+      return {
+        valid: false,
+        error: 'Masukkan kode room 6 digit dari smartboard terlebih dahulu.',
+      };
     }
     if (digits.length < 6) {
       return { valid: false, error: 'Kode room harus terdiri dari 6 digit angka.' };
@@ -139,9 +233,8 @@ export const gameService = {
   // --- Practice Modules ---
   getPracticeModules(): PracticeModule[] {
     const baseModules = mockData.practiceModules as PracticeModule[];
-    const progressMap = safeReadStorage<Record<string, number>>(STORAGE_KEYS.PRACTICE, {});
     return baseModules.map((mod) => {
-      const completed = progressMap[mod.id] ?? mod.completedQuestions;
+      const completed = practiceProgress[mod.id] ?? mod.completedQuestions;
       const clamped = Math.min(mod.totalQuestions, Math.max(0, completed));
       let statusLabel = 'baru';
       if (clamped >= mod.totalQuestions) {
@@ -162,18 +255,21 @@ export const gameService = {
   },
 
   savePracticeProgress(moduleId: string, completedCount: number): PracticeModule[] {
-    const progressMap = safeReadStorage<Record<string, number>>(STORAGE_KEYS.PRACTICE, {});
-    const prev = progressMap[moduleId] ?? 0;
-    progressMap[moduleId] = Math.max(prev, completedCount);
-    safeWriteStorage(STORAGE_KEYS.PRACTICE, progressMap);
+    const prev = practiceProgress[moduleId] ?? 0;
+    practiceProgress = {
+      ...practiceProgress,
+      [moduleId]: Math.max(prev, completedCount),
+    };
+    void persistItem(STORAGE_KEYS.PRACTICE, practiceProgress);
+    notifyListeners();
     return this.getPracticeModules();
   },
 
   // --- Leaderboard ---
-  getLeaderboardRaw(studentOverride?: StudentProfile): LeaderboardEntry[] {
-    const baseStudent = studentOverride ?? {
+  getLeaderboardRaw(studentArg?: StudentProfile): LeaderboardEntry[] {
+    const baseStudent = studentArg ?? {
       ...(mockData.student as StudentProfile),
-      ...safeReadStorage<Partial<StudentProfile>>(STORAGE_KEYS.STUDENT, {}),
+      ...studentOverride,
     };
     const raw = (mockData.leaderboard as LeaderboardEntry[]).map((item) => {
       if (item.isCurrentUser || item.id === baseStudent.id) {
@@ -198,74 +294,41 @@ export const gameService = {
 
   // --- Notifications ---
   getNotifications(): NotificationItem[] {
-    const base = mockData.notifications as NotificationItem[];
-    return safeReadStorage<NotificationItem[]>(STORAGE_KEYS.NOTIFICATIONS, base);
+    return notificationsCache;
   },
 
   markNotificationRead(id: string): NotificationItem[] {
-    const list = this.getNotifications().map((n) => (n.id === id ? { ...n, read: true } : n));
-    safeWriteStorage(STORAGE_KEYS.NOTIFICATIONS, list);
-    return list;
+    notificationsCache = notificationsCache.map((n) => (n.id === id ? { ...n, read: true } : n));
+    void persistItem(STORAGE_KEYS.NOTIFICATIONS, notificationsCache);
+    notifyListeners();
+    return notificationsCache;
   },
 
   markAllNotificationsRead(): NotificationItem[] {
-    const list = this.getNotifications().map((n) => ({ ...n, read: true }));
-    safeWriteStorage(STORAGE_KEYS.NOTIFICATIONS, list);
-    return list;
+    notificationsCache = notificationsCache.map((n) => ({ ...n, read: true }));
+    void persistItem(STORAGE_KEYS.NOTIFICATIONS, notificationsCache);
+    notifyListeners();
+    return notificationsCache;
   },
 
   // --- Rebut Sawah (Territory Grid 5x5) ---
-  createInitialRebutSawahState(): { grid: GridTile[][]; teams: TeamInfo[]; round: number } {
-    const pointMatrix = [
-      [100, 200, 100, 200, 100],
-      [200, 300, 200, 300, 200],
-      [100, 200, 500, 200, 100],
-      [200, 300, 200, 300, 200],
-      [100, 200, 100, 200, 100],
-    ];
-
-    const initialOwners: Record<string, TeamId> = {
-      '0-0': 'A',
-      '0-1': 'A',
-      '1-0': 'A',
-      '0-4': 'B',
-      '1-4': 'B',
-      '4-0': 'C',
-      '3-0': 'C',
-      '4-4': 'D',
-      '4-3': 'D',
-    };
-
-    const grid: GridTile[][] = pointMatrix.map((rowVals, r) =>
-      rowVals.map((pts, c) => {
-        const key = `${r}-${c}`;
-        return {
-          row: r,
-          col: c,
-          coordLabel: `${r + 1}-${c + 1}`,
-          points: pts,
-          owner: initialOwners[key] ?? null,
-          isLumbung: r === 2 && c === 2,
-        };
-      })
-    );
-
-    const teams = (mockData.teams as TeamInfo[]).map((t) => ({ ...t }));
-    return { grid, teams, round: 1 };
+  createInitialRebutSawahState(): RebutSawahState {
+    return createInitialGridAndTeams();
   },
 
-  getRebutSawahState(): { grid: GridTile[][]; teams: TeamInfo[]; round: number } {
-    const fallback = this.createInitialRebutSawahState();
-    return safeReadStorage(STORAGE_KEYS.REBUT_SAWAH, fallback);
+  getRebutSawahState(): RebutSawahState {
+    return rebutSawahCache;
   },
 
-  saveRebutSawahState(state: { grid: GridTile[][]; teams: TeamInfo[]; round: number }): void {
-    safeWriteStorage(STORAGE_KEYS.REBUT_SAWAH, state);
+  saveRebutSawahState(state: RebutSawahState): void {
+    rebutSawahCache = state;
+    void persistItem(STORAGE_KEYS.REBUT_SAWAH, state);
   },
 
-  resetRebutSawahState(): { grid: GridTile[][]; teams: TeamInfo[]; round: number } {
-    const fresh = this.createInitialRebutSawahState();
-    safeWriteStorage(STORAGE_KEYS.REBUT_SAWAH, fresh);
+  resetRebutSawahState(): RebutSawahState {
+    const fresh = createInitialGridAndTeams();
+    rebutSawahCache = fresh;
+    void persistItem(STORAGE_KEYS.REBUT_SAWAH, fresh);
     return fresh;
   },
 
@@ -301,9 +364,16 @@ export const gameService = {
   },
 
   resetAllDemoData(): void {
-    localStorage.removeItem(STORAGE_KEYS.STUDENT);
-    localStorage.removeItem(STORAGE_KEYS.PRACTICE);
-    localStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS);
-    localStorage.removeItem(STORAGE_KEYS.REBUT_SAWAH);
+    studentOverride = {};
+    practiceProgress = {};
+    notificationsCache = (mockData.notifications as NotificationItem[]).map((n) => ({ ...n }));
+    rebutSawahCache = createInitialGridAndTeams();
+    void Promise.all([
+      AsyncStorage.removeItem(STORAGE_KEYS.STUDENT),
+      AsyncStorage.removeItem(STORAGE_KEYS.PRACTICE),
+      AsyncStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS),
+      AsyncStorage.removeItem(STORAGE_KEYS.REBUT_SAWAH),
+    ]);
+    notifyListeners();
   },
 };

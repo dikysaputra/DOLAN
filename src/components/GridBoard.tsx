@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sprout, Wheat } from 'lucide-react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Sprout, Wheat } from 'lucide-react-native';
 import type { GridTile, TeamId } from '../types';
 
 interface GridBoardProps {
@@ -10,11 +11,11 @@ interface GridBoardProps {
   disabled?: boolean;
 }
 
-const TEAM_COLORS: Record<TeamId, { bg: string; text: string; circleBg: string }> = {
-  A: { bg: 'bg-[#2F5FE8]', text: 'text-white', circleBg: 'bg-white text-[#2F5FE8]' },
-  B: { bg: 'bg-[#F97316]', text: 'text-white', circleBg: 'bg-white text-[#F97316]' },
-  C: { bg: 'bg-teal-500', text: 'text-white', circleBg: 'bg-white text-teal-700' },
-  D: { bg: 'bg-pink-500', text: 'text-white', circleBg: 'bg-white text-pink-700' },
+const TEAM_COLORS: Record<TeamId, { bg: string; circleText: string }> = {
+  A: { bg: '#2F5FE8', circleText: '#2F5FE8' },
+  B: { bg: '#F97316', circleText: '#F97316' },
+  C: { bg: '#14B8A6', circleText: '#0F766E' },
+  D: { bg: '#EC4899', circleText: '#BE185D' },
 };
 
 export const GridBoard: React.FC<GridBoardProps> = ({
@@ -25,98 +26,198 @@ export const GridBoard: React.FC<GridBoardProps> = ({
   disabled = false,
 }) => {
   return (
-    <div
-      className="grid grid-cols-5 gap-2 w-full bg-[#14143A] p-2.5 rounded-3xl border border-white/10 shadow-xl shadow-black/25"
-      role="grid"
-      aria-label="Papan sawah 5 kali 5"
-    >
-      {grid.map((row) =>
-        row.map((tile) => {
-          const coordKey = `${tile.row}-${tile.col}`;
-          const isAvailable = availableCoords.has(coordKey);
-          const isSelected = selectedCoord === coordKey;
-          const teamStyle = tile.owner ? TEAM_COLORS[tile.owner] : null;
+    <View style={styles.board}>
+      {grid.map((row, rowIndex) => (
+        <View key={`row-${rowIndex}`} style={styles.row}>
+          {row.map((tile) => {
+            const coordKey = `${tile.row}-${tile.col}`;
+            const isAvailable = availableCoords.has(coordKey);
+            const isSelected = selectedCoord === coordKey;
+            const teamStyle = tile.owner ? TEAM_COLORS[tile.owner] : null;
 
-          if (tile.owner && teamStyle) {
-            return (
-              <div
-                key={coordKey}
-                className={`min-h-[58px] rounded-xl ${teamStyle.bg} ${teamStyle.text} p-1 flex flex-col items-center justify-center shadow-sm relative`}
-                aria-label={`Petak ${tile.coordLabel} milik Tim ${tile.owner}, ${tile.points} poin`}
-              >
-                <span
-                  className={`w-6 h-6 rounded-full text-xs font-display font-bold flex items-center justify-center ${teamStyle.circleBg}`}
+            if (tile.owner && teamStyle) {
+              return (
+                <View key={coordKey} style={[styles.tile, { backgroundColor: teamStyle.bg }]}>
+                  <View style={styles.teamCircle}>
+                    <Text style={[styles.teamLetter, { color: teamStyle.circleText }]}>
+                      {tile.owner}
+                    </Text>
+                  </View>
+                  <Text style={styles.ownerPoints}>{tile.points}</Text>
+                </View>
+              );
+            }
+
+            if (tile.isLumbung) {
+              return (
+                <Pressable
+                  key={coordKey}
+                  disabled={disabled || !isAvailable}
+                  onPress={() => onSelectTile(tile)}
+                  style={[
+                    styles.tile,
+                    isSelected
+                      ? styles.lumbungSelected
+                      : isAvailable
+                        ? styles.lumbungAvailable
+                        : styles.lumbungLocked,
+                  ]}
                 >
-                  {tile.owner}
-                </span>
-                <span className="mt-0.5 font-mono text-[10px] font-bold tabular-nums opacity-95">
-                  {tile.points}
-                </span>
-              </div>
-            );
-          }
+                  <Wheat size={15} color={isAvailable || isSelected ? '#0F0F2E' : '#FDE68A'} />
+                  <Text
+                    style={[
+                      styles.lumbungLabel,
+                      { color: isAvailable || isSelected ? '#0F0F2E' : '#FDE68A' },
+                    ]}
+                  >
+                    Lumbung
+                  </Text>
+                  <Text
+                    style={[
+                      styles.lumbungPts,
+                      { color: isAvailable || isSelected ? '#0F0F2E' : '#FDE68A' },
+                    ]}
+                  >
+                    {tile.points}
+                  </Text>
+                </Pressable>
+              );
+            }
 
-          if (tile.isLumbung) {
+            if (isAvailable) {
+              return (
+                <Pressable
+                  key={coordKey}
+                  disabled={disabled}
+                  onPress={() => onSelectTile(tile)}
+                  style={[
+                    styles.tile,
+                    isSelected ? styles.availableSelected : styles.availableIdle,
+                  ]}
+                >
+                  <Sprout size={15} color={isSelected ? '#0F0F2E' : '#5EEAD4'} />
+                  <Text
+                    style={[
+                      styles.availablePts,
+                      { color: isSelected ? '#0F0F2E' : '#5EEAD4' },
+                    ]}
+                  >
+                    {tile.points}
+                  </Text>
+                </Pressable>
+              );
+            }
+
             return (
-              <button
-                key={coordKey}
-                type="button"
-                disabled={disabled || !isAvailable}
-                onClick={() => onSelectTile(tile)}
-                className={`min-h-[58px] rounded-xl p-1 flex flex-col items-center justify-center transition-all ${
-                  isSelected
-                    ? 'bg-amber-400 text-[#0F0F2E] ring-3 ring-white scale-[1.04]'
-                    : isAvailable
-                      ? 'bg-amber-400/90 text-[#0F0F2E] border-2 border-dashed border-white hover:bg-amber-300 active:scale-95'
-                      : 'bg-amber-400/25 text-amber-200 border border-amber-400/50 cursor-not-allowed'
-                }`}
-                aria-label={`Lumbung ${tile.coordLabel}, ${tile.points} poin`}
-              >
-                <Wheat className="w-4 h-4 shrink-0" />
-                <span className="text-[8px] font-bold leading-none mt-0.5">Lumbung</span>
-                <span className="font-mono text-[10px] font-extrabold tabular-nums leading-tight">
-                  {tile.points}
-                </span>
-              </button>
+              <View key={coordKey} style={[styles.tile, styles.neutralTile]}>
+                <Text style={styles.neutralCoord}>{tile.coordLabel}</Text>
+                <Text style={styles.neutralPts}>{tile.points}</Text>
+              </View>
             );
-          }
-
-          if (isAvailable) {
-            return (
-              <button
-                key={coordKey}
-                type="button"
-                disabled={disabled}
-                onClick={() => onSelectTile(tile)}
-                className={`min-h-[58px] rounded-xl p-1 flex flex-col items-center justify-center transition-all active:scale-95 ${
-                  isSelected
-                    ? 'bg-[#5EEAD4] text-[#0F0F2E] ring-3 ring-[#F97316] scale-[1.04] shadow-lg shadow-[#5EEAD4]/25'
-                    : 'bg-[#5EEAD4]/12 text-[#5EEAD4] border-2 border-dashed border-[#5EEAD4]/75 hover:bg-[#5EEAD4]/20'
-                }`}
-                aria-label={`Petak tersedia ${tile.coordLabel}, ${tile.points} poin`}
-              >
-                <Sprout className="w-4 h-4 shrink-0" />
-                <span className="font-mono text-[10px] font-bold tabular-nums mt-0.5">
-                  {tile.points}
-                </span>
-              </button>
-            );
-          }
-
-          return (
-            <div
-              key={coordKey}
-              className="min-h-[58px] rounded-xl bg-white/5 border border-white/10 p-1 flex flex-col items-center justify-center text-slate-400"
-              aria-label={`Petak ${tile.coordLabel}, ${tile.points} poin`}
-            >
-              <span className="text-[9px] text-slate-500 font-medium">{tile.coordLabel}</span>
-              <span className="font-mono text-[10px] font-semibold tabular-nums text-slate-400">
-                {tile.points}
-              </span>
-            </div>
-          );
-        })
-      )}
-    </div>
+          })}
+        </View>
+      ))}
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  board: {
+    backgroundColor: '#14143A',
+    padding: 10,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    gap: 8,
+  },
+  row: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  tile: {
+    flex: 1,
+    minHeight: 58,
+    borderRadius: 12,
+    padding: 4,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  teamCircle: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  teamLetter: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  ownerPoints: {
+    marginTop: 2,
+    fontSize: 10,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    fontVariant: ['tabular-nums'],
+  },
+  lumbungSelected: {
+    backgroundColor: '#FBBF24',
+    borderWidth: 2,
+    borderColor: '#FFFFFF',
+  },
+  lumbungAvailable: {
+    backgroundColor: 'rgba(251,191,36,0.9)',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: '#FFFFFF',
+  },
+  lumbungLocked: {
+    backgroundColor: 'rgba(251,191,36,0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.45)',
+  },
+  lumbungLabel: {
+    fontSize: 8,
+    fontWeight: '700',
+    marginTop: 2,
+  },
+  lumbungPts: {
+    fontSize: 10,
+    fontWeight: '800',
+    fontVariant: ['tabular-nums'],
+  },
+  availableSelected: {
+    backgroundColor: '#5EEAD4',
+    borderWidth: 2,
+    borderColor: '#F97316',
+  },
+  availableIdle: {
+    backgroundColor: 'rgba(94,234,212,0.12)',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderColor: 'rgba(94,234,212,0.75)',
+  },
+  availablePts: {
+    marginTop: 2,
+    fontSize: 10,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  neutralTile: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+  },
+  neutralCoord: {
+    fontSize: 9,
+    color: '#64748B',
+    fontWeight: '500',
+  },
+  neutralPts: {
+    fontSize: 10,
+    color: '#94A3B8',
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+});

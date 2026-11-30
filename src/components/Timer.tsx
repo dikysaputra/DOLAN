@@ -1,5 +1,6 @@
 import React from 'react';
-import { Clock } from 'lucide-react';
+import { StyleSheet, Text, View } from 'react-native';
+import { Clock } from 'lucide-react-native';
 
 interface TimerProps {
   secondsLeft: number;
@@ -19,43 +20,101 @@ export const Timer: React.FC<TimerProps> = ({
 
   if (compact) {
     return (
-      <div
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-mono text-xs font-bold tabular-nums transition-colors ${
-          isUrgent
-            ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
-            : 'bg-white/10 text-[#FDBA74] border border-white/10'
-        }`}
-        aria-live="polite"
+      <View
+        style={[
+          styles.compactBadge,
+          isUrgent ? styles.compactUrgent : styles.compactNormal,
+        ]}
       >
-        <Clock className="w-3.5 h-3.5 shrink-0" />
-        <span>{secondsLeft} dtk</span>
-      </div>
+        <Clock size={14} color={isUrgent ? '#FCA5A5' : '#FDBA74'} />
+        <Text style={[styles.compactText, { color: isUrgent ? '#FCA5A5' : '#FDBA74' }]}>
+          {secondsLeft} dtk
+        </Text>
+      </View>
     );
   }
 
   return (
-    <div className="w-full">
-      <div className="flex items-center justify-between text-xs mb-1.5">
-        <span className="text-slate-300 flex items-center gap-1.5">
-          <Clock className={`w-3.5 h-3.5 ${isUrgent ? 'text-rose-400 animate-pulse' : 'text-[#5EEAD4]'}`} />
-          <span>Lihat juga di smartboard</span>
-        </span>
-        <span
-          className={`font-mono font-bold tabular-nums ${
-            isUrgent ? 'text-rose-300' : 'text-[#FDBA74]'
-          }`}
-        >
+    <View style={styles.container}>
+      <View style={styles.headerRow}>
+        <View style={styles.leftLabel}>
+          <Clock size={14} color={isUrgent ? '#FB7185' : '#5EEAD4'} />
+          <Text style={styles.smartboardText}>Lihat juga di smartboard</Text>
+        </View>
+        <Text style={[styles.timeText, { color: isUrgent ? '#FDA4AF' : '#FDBA74' }]}>
           {labelPrefix} {secondsLeft} detik
-        </span>
-      </div>
-      <div className="h-2 w-full rounded-full bg-white/10 overflow-hidden">
-        <div
-          className={`h-full rounded-full transition-all duration-300 ${
-            isUrgent ? 'bg-rose-400' : 'bg-[#F97316]'
-          }`}
-          style={{ width: `${ratio * 100}%` }}
+        </Text>
+      </View>
+      <View style={styles.track}>
+        <View
+          style={[
+            styles.fill,
+            {
+              width: `${ratio * 100}%`,
+              backgroundColor: isUrgent ? '#FB7185' : '#F97316',
+            },
+          ]}
         />
-      </div>
-    </div>
+      </View>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  compactBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+  },
+  compactUrgent: {
+    backgroundColor: 'rgba(244,63,94,0.2)',
+    borderColor: 'rgba(251,113,133,0.3)',
+  },
+  compactNormal: {
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  compactText: {
+    fontSize: 12,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  container: {
+    width: '100%',
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 6,
+  },
+  leftLabel: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  smartboardText: {
+    fontSize: 12,
+    color: '#CBD5E1',
+  },
+  timeText: {
+    fontSize: 12,
+    fontWeight: '700',
+    fontVariant: ['tabular-nums'],
+  },
+  track: {
+    height: 8,
+    width: '100%',
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    overflow: 'hidden',
+  },
+  fill: {
+    height: '100%',
+    borderRadius: 999,
+  },
+});

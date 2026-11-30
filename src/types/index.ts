@@ -104,3 +104,20 @@ export interface GridTile {
   owner: TeamId | null;
   isLumbung?: boolean;
 }
+
+export type MainTabParamList = {
+  Beranda: undefined;
+  Latihan: undefined;
+  Peringkat: undefined;
+  Profil: undefined;
+};
+
+export type RootStackParamList = {
+  Splash: undefined;
+  MainTabs: { screen?: keyof MainTabParamList } | undefined;
+  MasukArena: { code?: string } | undefined;
+  SpeedClash: { roomCode?: string } | undefined;
+  RebutSawah: { roomCode?: string } | undefined;
+  LatihanPlay: { moduleId?: string } | undefined;
+  Notifikasi: undefined;
+};

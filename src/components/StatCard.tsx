@@ -1,4 +1,5 @@
 import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 
 interface StatCardProps {
   label: string;
@@ -9,15 +10,15 @@ interface StatCardProps {
 }
 
 const BAR_COLORS: Record<StatCardProps['accentColor'], string> = {
-  blue: 'bg-[#2F5FE8]',
-  orange: 'bg-[#F97316]',
-  teal: 'bg-teal-500',
+  blue: '#2F5FE8',
+  orange: '#F97316',
+  teal: '#14B8A6',
 };
 
 const SUBTEXT_COLORS: Record<StatCardProps['accentColor'], string> = {
-  blue: 'text-[#2F5FE8]',
-  orange: 'text-[#EA580C]',
-  teal: 'text-teal-700',
+  blue: '#2F5FE8',
+  orange: '#EA580C',
+  teal: '#0F766E',
 };
 
 export const StatCard: React.FC<StatCardProps> = ({
@@ -30,22 +31,73 @@ export const StatCard: React.FC<StatCardProps> = ({
   const clamped = Math.min(100, Math.max(8, progressPercent));
 
   return (
-    <div className="bg-white rounded-2xl p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.05)] border border-slate-100 flex flex-col justify-between min-w-0">
-      <span className="text-[11px] font-medium text-slate-500 leading-tight truncate">{label}</span>
-      <div className="mt-1.5 flex items-baseline gap-1 min-w-0">
-        <span className="font-display text-xl font-bold text-slate-900 tabular-nums tracking-tight">
-          {value}
-        </span>
-      </div>
-      <span className={`text-[11px] font-semibold mt-0.5 truncate ${SUBTEXT_COLORS[accentColor]}`}>
+    <View style={styles.card}>
+      <Text style={styles.label} numberOfLines={1}>
+        {label}
+      </Text>
+      <Text style={styles.value} numberOfLines={1}>
+        {value}
+      </Text>
+      <Text style={[styles.subtext, { color: SUBTEXT_COLORS[accentColor] }]} numberOfLines={1}>
         {subtext}
-      </span>
-      <div className="mt-2.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-        <div
-          className={`h-full rounded-full transition-all duration-500 ${BAR_COLORS[accentColor]}`}
-          style={{ width: `${clamped}%` }}
+      </Text>
+      <View style={styles.track}>
+        <View
+          style={[
+            styles.fill,
+            {
+              width: `${clamped}%`,
+              backgroundColor: BAR_COLORS[accentColor],
+            },
+          ]}
         />
-      </div>
-    </div>
+      </View>
+    </View>
   );
 };
+
+const styles = StyleSheet.create({
+  card: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: '#F1F5F9',
+    justifyContent: 'space-between',
+    shadowColor: '#0F172A',
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  label: {
+    fontSize: 11,
+    fontWeight: '500',
+    color: '#64748B',
+  },
+  value: {
+    marginTop: 6,
+    fontSize: 20,
+    fontWeight: '800',
+    color: '#0F172A',
+    fontVariant: ['tabular-nums'],
+  },
+  subtext: {
+    marginTop: 2,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  track: {
+    marginTop: 10,
+    height: 6,
+    width: '100%',
+    borderRadius: 999,
+    backgroundColor: '#F1F5F9',
+    overflow: 'hidden',
+  },
+  fill: {
+    height: '100%',
+    borderRadius: 999,
+  },
+});
