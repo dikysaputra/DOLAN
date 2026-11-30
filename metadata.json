@@ -1,0 +1,6 @@
+{
+  "name": "GameEdu — DOLAN | ASALink Arena",
+  "description": "Aplikasi mobile siswa PWA untuk platform game edukasi ASALink Arena dengan branding DOLAN (Digital Olah Logika Ajar Nusantara - Main sambil mikir).",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

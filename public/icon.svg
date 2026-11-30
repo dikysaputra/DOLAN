@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#2F5FE8"/>
+  <!-- 4 colorful blocks inspired by DOLAN -->
+  <rect x="108" y="108" width="136" height="136" rx="34" fill="#A5B4FC"/>
+  <rect x="268" y="108" width="136" height="136" rx="34" fill="#FDBA74"/>
+  <rect x="108" y="268" width="136" height="136" rx="34" fill="#5EEAD4"/>
+  <rect x="268" y="268" width="136" height="136" rx="34" fill="#F9A8D4"/>
+  <!-- Center star medallion -->
+  <circle cx="256" cy="256" r="68" fill="#0F0F2E"/>
+  <path d="M256 206L270.4 236.2L303.6 240.6L279.4 263.7L285.4 296.7L256 280.8L226.6 296.7L232.6 263.7L208.4 240.6L241.6 236.2L256 206Z" fill="#FACC15"/>
+</svg>

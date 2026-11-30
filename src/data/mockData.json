@@ -1,0 +1,217 @@
+{
+  "student": {
+    "id": "stu-rara",
+    "name": "Rara Anindita",
+    "nickname": "Rara",
+    "initials": "RA",
+    "nis": "2024110208",
+    "className": "XI IPA 2",
+    "school": "SMA Nusantara",
+    "weeklyPoints": 940,
+    "weeklyDelta": "+20%",
+    "totalPoints": 4280,
+    "rank": 2,
+    "totalStudents": 32,
+    "accuracy": 78,
+    "streakDays": 4,
+    "sessionsPlayed": 14
+  },
+  "liveRooms": [
+    {
+      "code": "482913",
+      "mode": "speed-clash",
+      "title": "Speed Clash · Matematika · Bab 3",
+      "subject": "Matematika",
+      "chapter": "Bab 3 · Barisan dan Deret",
+      "teacherName": "Pak Budi Santoso",
+      "joinedCount": 18,
+      "questionIds": [
+        "mat3-1",
+        "mat3-2",
+        "mat3-3",
+        "mat3-4",
+        "mat3-5",
+        "mat3-6",
+        "mat3-7",
+        "mat3-8",
+        "mat3-9",
+        "mat3-10"
+      ]
+    },
+    {
+      "code": "731504",
+      "mode": "rebut-sawah",
+      "title": "Rebut Sawah · Matematika · Bab 2",
+      "subject": "Matematika",
+      "chapter": "Bab 2 · Fungsi & Komposisi",
+      "teacherName": "Bu Sari Rahayu",
+      "joinedCount": 24,
+      "questionIds": ["func-1", "func-2", "func-3", "func-4", "func-5"]
+    }
+  ],
+  "practiceModules": [
+    {
+      "id": "mat-bab3",
+      "title": "Bab 3 · Barisan dan deret",
+      "subject": "Matematika",
+      "chapterLabel": "Matematika · 10 soal",
+      "totalQuestions": 10,
+      "completedQuestions": 6,
+      "statusLabel": "lanjutkan 6/10",
+      "questionIds": [
+        "mat3-1",
+        "mat3-2",
+        "mat3-3",
+        "mat3-4",
+        "mat3-5",
+        "mat3-6",
+        "mat3-7",
+        "mat3-8",
+        "mat3-9",
+        "mat3-10"
+      ],
+      "accentColor": "blue"
+    },
+    {
+      "id": "bio-bab2",
+      "title": "Bab 2 · Sistem gerak manusia",
+      "subject": "Biologi",
+      "chapterLabel": "Biologi · 12 soal",
+      "totalQuestions": 12,
+      "completedQuestions": 0,
+      "statusLabel": "baru",
+      "questionIds": [
+        "bio2-1",
+        "bio2-2",
+        "bio2-3",
+        "bio2-4",
+        "bio2-5",
+        "bio2-6",
+        "bio2-7",
+        "bio2-8",
+        "bio2-9",
+        "bio2-10",
+        "bio2-11",
+        "bio2-12"
+      ],
+      "accentColor": "teal"
+    },
+    {
+      "id": "mat-bab2",
+      "title": "Bab 2 · Fungsi dan komposisi",
+      "subject": "Matematika",
+      "chapterLabel": "Matematika · 5 soal",
+      "totalQuestions": 5,
+      "completedQuestions": 2,
+      "statusLabel": "lanjutkan 2/5",
+      "questionIds": ["func-1", "func-2", "func-3", "func-4", "func-5"],
+      "accentColor": "orange"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "notif-1",
+      "title": "Sesi kelas dimulai!",
+      "message": "Pak Budi Santoso membuka Speed Clash Matematika Bab 3. Kode room: 482 913.",
+      "timeAgo": "2 menit lalu",
+      "read": false,
+      "targetPath": "/arena?code=482913"
+    },
+    {
+      "id": "notif-2",
+      "title": "Peringkat naik ke #2",
+      "message": "Selamat Rara! Poin mingguanmu mencapai 940 (+20%) di kelas XI IPA 2.",
+      "timeAgo": "1 jam lalu",
+      "read": false,
+      "targetPath": "/peringkat"
+    },
+    {
+      "id": "notif-3",
+      "title": "Mode Tim Rebut Sawah siap",
+      "message": "Tim Komering menunggumu sebagai Kapten pada room 731 504.",
+      "timeAgo": "3 jam lalu",
+      "read": true,
+      "targetPath": "/rebut-sawah/731504"
+    }
+  ],
+  "leaderboard": [
+    { "id": "stu-01", "name": "Nadhira Putri", "initials": "NP", "className": "XI IPA 2", "points": 1020, "accuracy": 86, "streakDays": 6 },
+    { "id": "stu-rara", "name": "Rara Anindita", "initials": "RA", "className": "XI IPA 2", "points": 940, "accuracy": 78, "streakDays": 4, "isCurrentUser": true },
+    { "id": "stu-03", "name": "Bagas Pratama", "initials": "BP", "className": "XI IPA 2", "points": 910, "accuracy": 81, "streakDays": 5 },
+    { "id": "stu-04", "name": "Kirana Lestari", "initials": "KL", "className": "XI IPA 2", "points": 875, "accuracy": 77, "streakDays": 3 },
+    { "id": "stu-05", "name": "Dimas Saputra", "initials": "DS", "className": "XI IPA 2", "points": 840, "accuracy": 74, "streakDays": 4 },
+    { "id": "stu-06", "name": "Alya Zahra", "initials": "AZ", "className": "XI IPA 2", "points": 810, "accuracy": 76, "streakDays": 2 },
+    { "id": "stu-07", "name": "Fajar Nugroho", "initials": "FN", "className": "XI IPA 2", "points": 785, "accuracy": 72, "streakDays": 3 },
+    { "id": "stu-08", "name": "Salsaabila", "initials": "SA", "className": "XI IPA 2", "points": 760, "accuracy": 75, "streakDays": 2 },
+    { "id": "stu-09", "name": "Rizky Ramadhan", "initials": "RR", "className": "XI IPA 2", "points": 740, "accuracy": 70, "streakDays": 1 },
+    { "id": "stu-10", "name": "Citra Maharani", "initials": "CM", "className": "XI IPA 2", "points": 715, "accuracy": 69, "streakDays": 2 },
+    { "id": "stu-11", "name": "Hendra Wijaya", "initials": "HW", "className": "XI IPA 2", "points": 690, "accuracy": 68, "streakDays": 1 },
+    { "id": "stu-12", "name": "Melati Kusuma", "initials": "MK", "className": "XI IPA 2", "points": 670, "accuracy": 67, "streakDays": 2 },
+    { "id": "stu-13", "name": "Yoga Permana", "initials": "YP", "className": "XI IPA 2", "points": 650, "accuracy": 66, "streakDays": 1 },
+    { "id": "stu-14", "name": "Tari Anggraini", "initials": "TA", "className": "XI IPA 2", "points": 635, "accuracy": 65, "streakDays": 1 },
+    { "id": "stu-15", "name": "Ilham Fauzan", "initials": "IF", "className": "XI IPA 2", "points": 610, "accuracy": 64, "streakDays": 2 },
+    { "id": "stu-16", "name": "Dewi Sartika", "initials": "DS", "className": "XI IPA 2", "points": 595, "accuracy": 63, "streakDays": 1 },
+    { "id": "stu-17", "name": "Bima Arya", "initials": "BA", "className": "XI IPA 2", "points": 580, "accuracy": 62, "streakDays": 1 },
+    { "id": "stu-18", "name": "Nisa Fadilah", "initials": "NF", "className": "XI IPA 2", "points": 560, "accuracy": 61, "streakDays": 1 },
+    { "id": "stu-19", "name": "Galih Prakoso", "initials": "GP", "className": "XI IPA 2", "points": 545, "accuracy": 60, "streakDays": 1 },
+    { "id": "stu-20", "name": "Vina Oktavia", "initials": "VO", "className": "XI IPA 2", "points": 520, "accuracy": 59, "streakDays": 0 },
+    { "id": "stu-21", "name": "Reza Mahendra", "initials": "RM", "className": "XI IPA 2", "points": 505, "accuracy": 58, "streakDays": 1 },
+    { "id": "stu-22", "name": "Putri Amelia", "initials": "PA", "className": "XI IPA 2", "points": 490, "accuracy": 57, "streakDays": 0 },
+    { "id": "stu-23", "name": "Arif Hidayat", "initials": "AH", "className": "XI IPA 2", "points": 475, "accuracy": 56, "streakDays": 1 },
+    { "id": "stu-24", "name": "Larasati Dewi", "initials": "LD", "className": "XI IPA 2", "points": 460, "accuracy": 55, "streakDays": 0 },
+    { "id": "stu-25", "name": "Bayu Segara", "initials": "BS", "className": "XI IPA 2", "points": 440, "accuracy": 54, "streakDays": 0 },
+    { "id": "stu-26", "name": "Intan Permata", "initials": "IP", "className": "XI IPA 2", "points": 420, "accuracy": 53, "streakDays": 1 },
+    { "id": "stu-27", "name": "Rama Wijaya", "initials": "RW", "className": "XI IPA 2", "points": 405, "accuracy": 52, "streakDays": 0 },
+    { "id": "stu-28", "name": "Siti Rahma", "initials": "SR", "className": "XI IPA 2", "points": 390, "accuracy": 51, "streakDays": 0 },
+    { "id": "stu-29", "name": "Dito Kurniawan", "initials": "DK", "className": "XI IPA 2", "points": 370, "accuracy": 50, "streakDays": 0 },
+    { "id": "stu-30", "name": "Nabila Syifa", "initials": "NS", "className": "XI IPA 2", "points": 350, "accuracy": 49, "streakDays": 0 },
+    { "id": "stu-31", "name": "Eko Prasetyo", "initials": "EP", "className": "XI IPA 2", "points": 330, "accuracy": 48, "streakDays": 0 },
+    { "id": "stu-32", "name": "Mutiara Hati", "initials": "MH", "className": "XI IPA 2", "points": 310, "accuracy": 46, "streakDays": 0 }
+  ],
+  "teams": [
+    {
+      "id": "A",
+      "name": "Tim Komering",
+      "shortLabel": "A",
+      "colorHex": "#2F5FE8",
+      "bgClass": "bg-[#2F5FE8]",
+      "textClass": "text-[#2F5FE8]",
+      "captainName": "Rara",
+      "memberCount": 6,
+      "score": 300
+    },
+    {
+      "id": "B",
+      "name": "Tim Ogan",
+      "shortLabel": "B",
+      "colorHex": "#F97316",
+      "bgClass": "bg-[#F97316]",
+      "textClass": "text-[#F97316]",
+      "captainName": "Bagas",
+      "memberCount": 6,
+      "score": 200
+    },
+    {
+      "id": "C",
+      "name": "Tim Musi",
+      "shortLabel": "C",
+      "colorHex": "#14B8A6",
+      "bgClass": "bg-[#14B8A6]",
+      "textClass": "text-[#14B8A6]",
+      "captainName": "Nadhira",
+      "memberCount": 6,
+      "score": 200
+    },
+    {
+      "id": "D",
+      "name": "Tim Lematang",
+      "shortLabel": "D",
+      "colorHex": "#EC4899",
+      "bgClass": "bg-[#EC4899]",
+      "textClass": "text-[#EC4899]",
+      "captainName": "Kirana",
+      "memberCount": 6,
+      "score": 200
+    }
+  ]
+}
