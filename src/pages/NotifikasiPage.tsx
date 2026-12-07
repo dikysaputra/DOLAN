@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowLeft, Bell, CheckCheck, ChevronRight } from 'lucide-react';
 import { MobileShell } from '../components/MobileShell';
+import { audioManager } from '../services/audioManager';
 import { gameService } from '../services/gameService';
 import type { NotificationItem } from '../types';
 
@@ -10,11 +11,17 @@ export const NotifikasiPage: React.FC = () => {
   const navigate = useNavigate();
   const [items, setItems] = useState<NotificationItem[]>(() => gameService.getNotifications());
 
+  useEffect(() => {
+    void audioManager.playBgm('home');
+  }, []);
+
   const handleMarkAll = () => {
+    audioManager.playSfx('select');
     setItems(gameService.markAllNotificationsRead());
   };
 
   const handleOpenItem = (item: NotificationItem) => {
+    audioManager.playSfx('click');
     const updated = gameService.markNotificationRead(item.id);
     setItems(updated);
     if (item.targetPath) {
@@ -33,7 +40,10 @@ export const NotifikasiPage: React.FC = () => {
         <header className="flex items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => navigate('/beranda')}
+            onClick={() => {
+              audioManager.playSfx('click');
+              navigate('/beranda');
+            }}
             className="min-w-[44px] min-h-[44px] rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-700"
             aria-label="Kembali ke Beranda"
           >

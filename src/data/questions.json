@@ -436,5 +436,135 @@
       "bloom": "C3",
       "durationSec": 20
     }
+  ],
+  "sejarah_pergerakan": [
+    {
+      "id": "sej1-1",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Organisasi pergerakan nasional modern pertama yang berdiri pada tanggal 20 Mei 1908 adalah?",
+      "options": [
+        { "key": "A", "text": "Sarekat Islam" },
+        { "key": "B", "text": "Budi Utomo" },
+        { "key": "C", "text": "Indische Partij" },
+        { "key": "D", "text": "Perhimpunan Indonesia" }
+      ],
+      "correctKey": "B",
+      "explanation": "Budi Utomo didirikan oleh Dr. Sutomo dan para mahasiswa STOVIA pada 20 Mei 1908 dan diperingati sebagai Hari Kebangkitan Nasional.",
+      "bloom": "C1",
+      "durationSec": 20
+    },
+    {
+      "id": "sej1-2",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Tiga serangkai pendiri organisasi Indische Partij yang menuntut kemerdekaan Hindia Belanda adalah?",
+      "options": [
+        { "key": "A", "text": "Douwes Dekker, Cipto Mangunkusumo, Suwardi Suryaningrat" },
+        { "key": "B", "text": "Soekarno, Hatta, Sjahrir" },
+        { "key": "C", "text": "H.O.S. Tjokroaminoto, Samanhudi, Agus Salim" },
+        { "key": "D", "text": "Sutomo, Wahidin Sudirohusodo, Gunawan" }
+      ],
+      "correctKey": "A",
+      "explanation": "Indische Partij didirikan tahun 1912 oleh Tiga Serangkai: E.F.E. Douwes Dekker, dr. Cipto Mangunkusumo, dan R.M. Suwardi Suryaningrat (Ki Hajar Dewantara).",
+      "bloom": "C2",
+      "durationSec": 20
+    },
+    {
+      "id": "sej1-3",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Peristiwa Sumpah Pemuda pada tanggal 28 Oktober 1928 menghasilkan ikrar penting pada Kongres Pemuda ke-?",
+      "options": [
+        { "key": "A", "text": "Kongres Pemuda I" },
+        { "key": "B", "text": "Kongres Pemuda II" },
+        { "key": "C", "text": "Kongres Perempuan I" },
+        { "key": "D", "text": "Kongres Rakyat Indonesia" }
+      ],
+      "correctKey": "B",
+      "explanation": "Sumpah Pemuda dicetuskan pada penutupan Kongres Pemuda II tanggal 28 Oktober 1928 di Jakarta.",
+      "bloom": "C1",
+      "durationSec": 20
+    },
+    {
+      "id": "sej1-4",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Mengapa Sarekat Dagang Islam diubah namanya menjadi Sarekat Islam pada tahun 1912?",
+      "options": [
+        { "key": "A", "text": "Agar hanya berfokus pada perdagangan batik" },
+        { "key": "B", "text": "Untuk memperluas keanggotaan di luar kalangan pedagang" },
+        { "key": "C", "text": "Karena dilarang oleh pemerintah kolonial Jepang" },
+        { "key": "D", "text": "Untuk bergabung dengan organisasi militer" }
+      ],
+      "correctKey": "B",
+      "explanation": "Atas usul H.O.S. Tjokroaminoto, nama SDI diubah menjadi Sarekat Islam agar terbuka bagi seluruh lapisan masyarakat, tidak terbatas pedagang saja.",
+      "bloom": "C3",
+      "durationSec": 20
+    },
+    {
+      "id": "sej1-5",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Artikel berjudul 'Als ik eens Nederlander was' (Seandainya Aku Seorang Belanda) ditulis oleh?",
+      "options": [
+        { "key": "A", "text": "Suwardi Suryaningrat" },
+        { "key": "B", "text": "Mohammad Hatta" },
+        { "key": "C", "text": "Tan Malaka" },
+        { "key": "D", "text": "Ernest Douwes Dekker" }
+      ],
+      "correctKey": "A",
+      "explanation": "Suwardi Suryaningrat (Ki Hajar Dewantara) menulis artikel tersebut pada tahun 1913 sebagai kritik atas perayaan 100 tahun kemerdekaan Belanda di tanah jajahan.",
+      "bloom": "C2",
+      "durationSec": 20
+    },
+    {
+      "id": "sej1-6",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Perguruan Taman Siswa yang didirikan pada 3 Juli 1922 di Yogyakarta menerapkan semboyan terkenal yaitu?",
+      "options": [
+        { "key": "A", "text": "Bhinneka Tunggal Ika" },
+        { "key": "B", "text": "Ing Ngarsa Sung Tuladha, Ing Madya Mangun Karsa, Tut Wuri Handayani" },
+        { "key": "C", "text": "Satu Nusa, Satu Bangsa, Satu Bahasa" },
+        { "key": "D", "text": "Rawe-rawe Rantas Malang-malang Putung" }
+      ],
+      "correctKey": "B",
+      "explanation": "Trilogi kepemimpinan pendidikan Ki Hajar Dewantara menjadi dasar Taman Siswa dan pendidikan nasional Indonesia.",
+      "bloom": "C2",
+      "durationSec": 20
+    },
+    {
+      "id": "sej1-7",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Pada masa pergerakan nasional setelah tahun 1920-an, banyak organisasi memilih strategi nonkooperatif yang berarti?",
+      "options": [
+        { "key": "A", "text": "Bekerja sama dengan Volksraad untuk meminta otonomi" },
+        { "key": "B", "text": "Menolak bekerja sama dengan lembaga pemerintah kolonial Belanda" },
+        { "key": "C", "text": "Mengirim perwakilan ke parlemen Belanda" },
+        { "key": "D", "text": "Membubarkan organisasi agar tidak diawasi" }
+      ],
+      "correctKey": "B",
+      "explanation": "Strategi nonkooperatif berarti berjuang mandiri tanpa duduk di lembaga kolonial seperti Volksraad, seperti yang ditempuh PNI dan Perhimpunan Indonesia.",
+      "bloom": "C3",
+      "durationSec": 20
+    },
+    {
+      "id": "sej1-8",
+      "subject": "Sejarah",
+      "chapter": "Pergerakan Nasional",
+      "text": "Apa makna utama pergeseran perjuangan bangsa Indonesia dari sebelum 1908 ke masa setelah 1908?",
+      "options": [
+        { "key": "A", "text": "Dari perjuangan kedaerahan bersenjata menjadi perjuangan nasional terorganisasi" },
+        { "key": "B", "text": "Dari diplomasi internasional menjadi perang gerilya daerah" },
+        { "key": "C", "text": "Dari sistem kerajaan menjadi sistem federasi kolonial" },
+        { "key": "D", "text": "Dari gerakan pelajar menjadi gerakan ekonomi murni" }
+      ],
+      "correctKey": "A",
+      "explanation": "Setelah 1908, perjuangan tidak lagi bersifat kedaerahan yang bergantung pada tokoh lokal, melainkan terorganisasi secara modern dan berorientasi persatuan nasional.",
+      "bloom": "C4",
+      "durationSec": 22
+    }
   ]
 }

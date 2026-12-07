@@ -17,6 +17,7 @@ import { GridBoard } from '../components/GridBoard';
 import { MobileShell } from '../components/MobileShell';
 import { QuestionCard } from '../components/QuestionCard';
 import { Timer } from '../components/Timer';
+import { audioManager } from '../services/audioManager';
 import { gameService } from '../services/gameService';
 import type { GridTile, OptionKey, Question, TeamId, TeamInfo } from '../types';
 
@@ -68,6 +69,10 @@ export const RebutSawahPage: React.FC = () => {
     gameService.saveRebutSawahState({ grid, teams, round });
   }, [grid, teams, round]);
 
+  useEffect(() => {
+    void audioManager.playBgm(phase === 'harvest-result' ? 'result' : 'arena');
+  }, [phase]);
+
   // Simulate realistic team votes arriving during discussion
   useEffect(() => {
     if (phase !== 'team-discussion' || !currentQuestion) return;
@@ -106,6 +111,9 @@ export const RebutSawahPage: React.FC = () => {
       handleSubmitTeamAnswer(true);
       return;
     }
+    if (secondsLeft <= 5 && secondsLeft >= 1) {
+      audioManager.playSfx('countdown');
+    }
     const id = window.setTimeout(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
     return () => window.clearTimeout(id);
   }, [phase, secondsLeft]);
@@ -119,15 +127,18 @@ export const RebutSawahPage: React.FC = () => {
   const handleSelectTile = (tile: GridTile) => {
     const key = `${tile.row}-${tile.col}`;
     if (!availableCoords.has(key)) return;
+    audioManager.playSfx('select');
     setSelectedTile(tile);
   };
 
   const handleConfirmTile = () => {
     if (!selectedTile) return;
+    audioManager.playSfx('click');
     setPhase('team-discussion');
   };
 
   const handleVoteOption = (key: OptionKey) => {
+    audioManager.playSfx('select');
     setTeamVotes((prev) => {
       const next = { ...prev };
       if (myVote) {
@@ -148,6 +159,7 @@ export const RebutSawahPage: React.FC = () => {
     const isCorrect = !timedOut && chosenAnswer === currentQuestion.correctKey;
 
     if (isCorrect) {
+      audioManager.playSfx('correct');
       const nextGrid = grid.map((row) =>
         row.map((cell) =>
           cell.row === selectedTile.row && cell.col === selectedTile.col
@@ -163,6 +175,7 @@ export const RebutSawahPage: React.FC = () => {
       setLastCaptureSuccess(true);
       setLastPointsAwarded(selectedTile.points);
     } else {
+      audioManager.playSfx('wrong');
       setLastCaptureSuccess(false);
       setLastPointsAwarded(0);
     }

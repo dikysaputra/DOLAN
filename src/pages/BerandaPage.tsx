@@ -1,22 +1,31 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import {
-  Bell,
-  ChevronRight,
-  Gamepad2,
-  Play,
-  QrCode,
-  Radio,
-  Sparkles,
-  Users,
-} from 'lucide-react';
+import { ArrowRight, Bell, Gamepad2, QrCode } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
 import { MobileShell } from '../components/MobileShell';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { StatCard } from '../components/StatCard';
 import { useStudentState } from '../hooks/useStudentState';
+import { audioManager } from '../services/audioManager';
 import { gameService } from '../services/gameService';
+import type { PracticeModule } from '../types';
+
+function splitRoomTitle(title: string): { mode: string; detail: string } {
+  const parts = title.split('·').map((s) => s.trim());
+  if (parts.length >= 2) {
+    return {
+      mode: parts[0],
+      detail: parts.slice(1).join(' · '),
+    };
+  }
+  return { mode: title, detail: '' };
+}
+
+function getBabLabel(mod: PracticeModule): string {
+  const match = mod.title.match(/Bab\s*\d+/i);
+  return match ? match[0] : (mod.shortCode ?? 'Bab');
+}
 
 export const BerandaPage: React.FC = () => {
   const navigate = useNavigate();
@@ -24,6 +33,11 @@ export const BerandaPage: React.FC = () => {
   const liveRooms = gameService.getLiveRooms();
   const primaryRoom = liveRooms[0];
   const featuredModules = modules.slice(0, 2);
+  const headline = splitRoomTitle(primaryRoom.title);
+
+  useEffect(() => {
+    void audioManager.playBgm('home');
+  }, []);
 
   return (
     <MobileShell theme="light" withBottomNav>
@@ -31,19 +45,19 @@ export const BerandaPage: React.FC = () => {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="px-4 pt-5 pb-6 space-y-5"
+        className="px-4 pt-5 pb-6 space-y-4"
       >
         {/* Header */}
         <header className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-11 h-11 rounded-2xl bg-[#2F5FE8] text-white font-display font-bold text-sm flex items-center justify-center shadow-sm shrink-0">
+            <div className="w-11 h-11 rounded-full bg-[#39C6B7] text-white font-display font-extrabold text-sm flex items-center justify-center shadow-xs shrink-0">
               {student.initials}
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-medium text-slate-500 truncate">
+              <p className="text-[11.5px] font-medium text-slate-500 truncate">
                 {student.className} · {student.school}
               </p>
-              <h1 className="font-display text-xl font-bold text-slate-900 truncate">
+              <h1 className="font-display text-xl font-extrabold text-slate-900 truncate">
                 Hai, {student.nickname}
               </h1>
             </div>
@@ -51,64 +65,70 @@ export const BerandaPage: React.FC = () => {
 
           <Link
             to="/notifikasi"
-            className="relative min-w-[44px] min-h-[44px] rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 shadow-sm shrink-0"
+            onClick={() => audioManager.playSfx('click')}
+            className="relative w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 shadow-2xs shrink-0"
             aria-label={`Notifikasi${unreadCount > 0 ? `, ${unreadCount} belum dibaca` : ''}`}
           >
-            <Bell className="w-5 h-5" />
+            <Bell className="w-4.5 h-4.5" />
             {unreadCount > 0 && (
               <span
-                className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white"
+                className="absolute top-2 right-2 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"
                 aria-hidden="true"
               />
             )}
           </Link>
         </header>
 
-        {/* Live Session Blue Card */}
+        {/* Live Session Royal Blue Card */}
         <section
           aria-label="Sesi kelas sedang berlangsung"
-          className="rounded-3xl bg-[#2F5FE8] text-white p-5 shadow-[0_12px_28px_rgba(47,95,232,0.28)] relative overflow-hidden"
+          className="rounded-[20px] bg-[#315FE5] text-white p-5 shadow-[0_10px_28px_rgba(49,95,229,0.28)]"
         >
-          <div className="relative z-10">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-100">
-              <Radio className="w-3.5 h-3.5 text-[#5EEAD4]" />
-              <span>Sedang berlangsung di kelasmu</span>
-            </div>
-
-            <h2 className="mt-2 font-display text-[20px] font-bold leading-snug">
-              {primaryRoom.title}
-            </h2>
-            <p className="mt-1 text-xs text-blue-100 font-medium flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {primaryRoom.teacherName} · {primaryRoom.joinedCount} siswa sudah bergabung
-              </span>
-            </p>
-
-            <div className="mt-4 flex items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => navigate(`/arena?code=${primaryRoom.code}`)}
-                className="min-h-[44px] px-5 rounded-xl bg-white text-[#2F5FE8] hover:bg-blue-50 font-display font-bold text-sm shadow-sm transition-transform active:scale-[0.98] inline-flex items-center gap-2"
-              >
-                <Play className="w-4 h-4 fill-current" />
-                Gabung sekarang
-              </button>
-              <span className="font-mono text-xs font-bold text-blue-100/90 tabular-nums">
-                Kode {gameService.formatRoomCode(primaryRoom.code)}
-              </span>
-            </div>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-blue-100">
+            <span className="w-2 h-2 rounded-full bg-[#59E2CF] inline-block" aria-hidden="true" />
+            <span>Sedang berlangsung di kelasmu</span>
           </div>
+
+          <h2 className="mt-2 font-display text-[21px] font-extrabold leading-snug">
+            {headline.mode}
+            {headline.detail && (
+              <>
+                <br />
+                {headline.detail}
+              </>
+            )}
+          </h2>
+
+          <p className="mt-1.5 text-xs text-blue-100/95 font-medium">
+            {primaryRoom.teacherName} · {primaryRoom.joinedCount} siswa sudah bergabung
+          </p>
+
+          <button
+            type="button"
+            onClick={() => {
+              audioManager.playSfx('click');
+              navigate(`/arena?code=${primaryRoom.code}`);
+            }}
+            className="mt-4 w-full min-h-[46px] rounded-full bg-white hover:bg-blue-50 pl-5 pr-1.5 flex items-center justify-between transition-transform active:scale-[0.99] cursor-pointer shadow-xs"
+          >
+            <span className="font-display font-bold text-sm text-slate-900">
+              Gabung sekarang
+            </span>
+            <span className="w-8 h-8 rounded-full bg-[#315FE5] text-white flex items-center justify-center shrink-0">
+              <ArrowRight className="w-4 h-4" />
+            </span>
+          </button>
         </section>
 
-        {/* Punya Kode Room Card */}
+        {/* Join Room & Rebut Sawah Cards */}
         <section className="space-y-2.5">
           <Link
             to="/arena"
-            className="w-full min-h-[72px] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_4px_16px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3 hover:border-[#2F5FE8]/40 transition-colors active:scale-[0.99]"
+            onClick={() => audioManager.playSfx('click')}
+            className="w-full min-h-[64px] rounded-2xl bg-white border border-slate-200/85 px-4 py-3 shadow-[0_3px_12px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3 hover:border-[#315FE5]/45 transition-colors active:scale-[0.99]"
           >
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-[#0F0F2E] text-[#FDBA74] flex items-center justify-center shrink-0">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-[#EFF4FF] text-[#315FE5] flex items-center justify-center shrink-0">
                 <QrCode className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -120,16 +140,16 @@ export const BerandaPage: React.FC = () => {
                 </p>
               </div>
             </div>
-            <ChevronRight className="w-5 h-5 text-slate-400 shrink-0" />
+            <ArrowRight className="w-4 h-4 text-slate-400 shrink-0" />
           </Link>
 
-          {/* Quick entry to Rebut Sawah team mode */}
           <Link
             to="/rebut-sawah/731504"
-            className="w-full min-h-[56px] rounded-2xl bg-[#0F0F2E] text-white px-4 py-3 flex items-center justify-between gap-3 shadow-sm hover:bg-[#171742] transition-colors active:scale-[0.99]"
+            onClick={() => audioManager.playSfx('click')}
+            className="w-full min-h-[54px] rounded-2xl bg-[#10112F] text-white px-4 py-2.5 flex items-center justify-between gap-3 shadow-xs hover:bg-[#1D204F] transition-colors active:scale-[0.99]"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-xl bg-[#F97316]/20 text-[#FDBA74] flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#FF8218]/20 text-[#FFBC79] flex items-center justify-center shrink-0">
                 <Gamepad2 className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -141,13 +161,13 @@ export const BerandaPage: React.FC = () => {
                 </p>
               </div>
             </div>
-            <span className="text-xs font-semibold text-[#5EEAD4] whitespace-nowrap shrink-0">
+            <span className="text-xs font-semibold text-[#59E2CF] whitespace-nowrap shrink-0">
               Buka
             </span>
           </Link>
         </section>
 
-        {/* PWA Install Banner (shows when installable or on iOS) */}
+        {/* PWA Install Banner */}
         <PWAInstallButton variant="banner" />
 
         {/* 3 Stat Cards */}
@@ -158,7 +178,7 @@ export const BerandaPage: React.FC = () => {
               value={student.weeklyPoints}
               subtext={student.weeklyDelta}
               progressPercent={84}
-              accentColor="blue"
+              accentColor="orange"
             />
             <StatCard
               label="Peringkat kelas"
@@ -167,71 +187,75 @@ export const BerandaPage: React.FC = () => {
               progressPercent={Math.round(
                 ((student.totalStudents - student.rank + 1) / student.totalStudents) * 100
               )}
-              accentColor="orange"
+              accentColor="teal"
             />
             <StatCard
               label="Akurasi"
               value={`${student.accuracy}%`}
               subtext={`${student.streakDays} hari beruntun`}
               progressPercent={student.accuracy}
-              accentColor="teal"
+              accentColor="blue"
             />
           </div>
         </section>
 
         {/* Latihan Mandiri */}
-        <section aria-label="Latihan mandiri">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-display text-base font-bold text-slate-900">Latihan mandiri</h2>
+        <section aria-label="Latihan mandiri" className="pt-1">
+          <div className="flex items-center justify-between mb-2.5">
+            <h2 className="font-display text-[15px] font-extrabold text-slate-900">
+              Latihan mandiri
+            </h2>
             <Link
               to="/latihan"
-              className="min-h-[44px] px-2 flex items-center text-xs font-semibold text-[#2F5FE8] hover:underline"
+              onClick={() => audioManager.playSfx('click')}
+              className="min-h-[32px] px-1 flex items-center text-xs font-bold text-[#315FE5] hover:underline"
             >
               Semua
             </Link>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {featuredModules.map((mod) => {
-              const pct = Math.round((mod.completedQuestions / mod.totalQuestions) * 100);
+              const isTeal = mod.accentColor === 'teal';
+              const progressText =
+                mod.completedQuestions >= mod.totalQuestions
+                  ? 'selesai'
+                  : mod.completedQuestions > 0
+                    ? `lanjutkan ${mod.completedQuestions}/${mod.totalQuestions}`
+                    : 'baru';
+
               return (
                 <div
                   key={mod.id}
-                  className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-[0_4px_16px_rgba(15,23,42,0.04)] flex items-center justify-between gap-3"
+                  className="rounded-2xl bg-white border border-slate-200/85 p-3.5 shadow-[0_3px_12px_rgba(15,23,42,0.04)] flex items-center gap-3"
                 >
+                  <div
+                    className={`min-w-[48px] h-9 px-2 rounded-xl flex items-center justify-center font-display text-[11px] font-extrabold shrink-0 ${
+                      isTeal
+                        ? 'bg-[#E6F9F4] text-[#0F766E]'
+                        : 'bg-[#FFF2E6] text-[#C2510A]'
+                    }`}
+                  >
+                    {getBabLabel(mod)}
+                  </div>
+
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
-                      <span>{mod.chapterLabel}</span>
-                      <span aria-hidden="true">·</span>
-                      <span
-                        className={
-                          mod.statusLabel === 'baru'
-                            ? 'text-teal-700 font-semibold'
-                            : 'text-[#2F5FE8] font-semibold'
-                        }
-                      >
-                        {mod.statusLabel}
-                      </span>
-                    </div>
-                    <h3 className="mt-1 font-display text-sm font-bold text-slate-900 truncate">
-                      {mod.title}
+                    <h3 className="font-display text-sm font-bold text-slate-900 truncate">
+                      {mod.shortTitle ?? mod.title}
                     </h3>
-                    <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          mod.accentColor === 'teal' ? 'bg-teal-500' : 'bg-[#2F5FE8]'
-                        }`}
-                        style={{ width: `${Math.max(6, pct)}%` }}
-                      />
-                    </div>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                      {mod.chapterLabel} · {progressText}
+                    </p>
                   </div>
 
                   <button
                     type="button"
-                    onClick={() => navigate(`/latihan/${mod.id}`)}
-                    className="min-h-[44px] px-4 rounded-xl bg-[#2F5FE8]/10 hover:bg-[#2F5FE8] text-[#2F5FE8] hover:text-white font-display font-bold text-xs transition-colors shrink-0 inline-flex items-center gap-1.5"
+                    onClick={() => {
+                      audioManager.playSfx('click');
+                      navigate(`/latihan/${mod.id}`);
+                    }}
+                    className="min-h-[34px] px-4 rounded-xl bg-[#39C6B7] hover:bg-[#2EB2A4] text-white font-display font-bold text-xs transition-colors shrink-0 cursor-pointer"
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
                     Main
                   </button>
                 </div>

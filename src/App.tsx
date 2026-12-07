@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { BerandaPage } from './pages/BerandaPage';
@@ -10,8 +11,16 @@ import { ProfilPage } from './pages/ProfilPage';
 import { RebutSawahPage } from './pages/RebutSawahPage';
 import { SpeedClashPage } from './pages/SpeedClashPage';
 import { SplashPage } from './pages/SplashPage';
+import { audioManager } from './services/audioManager';
 
 export default function App() {
+  useEffect(() => {
+    audioManager.init();
+    return () => {
+      audioManager.disposeAll();
+    };
+  }, []);
+
   return (
     <BrowserRouter>
       <OfflineIndicator />

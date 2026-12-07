@@ -2,6 +2,8 @@ export type OptionKey = 'A' | 'B' | 'C' | 'D';
 
 export type BloomLevel = 'C1' | 'C2' | 'C3' | 'C4' | 'C5' | 'C6';
 
+export type ConfidenceLevel = 'Ragu' | 'Cukup yakin' | 'Yakin';
+
 export type GameMode = 'speed-clash' | 'rebut-sawah';
 
 export interface QuestionOption {
@@ -17,6 +19,7 @@ export interface Question {
   options: QuestionOption[];
   correctKey: OptionKey;
   explanation: string;
+  hint?: string;
   bloom: BloomLevel;
   durationSec: number;
 }
@@ -45,6 +48,8 @@ export interface LeaderboardEntry {
   initials: string;
   className: string;
   points: number;
+  monthlyPoints?: number;
+  rankChange?: number;
   accuracy: number;
   streakDays: number;
   isCurrentUser?: boolean;
@@ -53,13 +58,17 @@ export interface LeaderboardEntry {
 export interface PracticeModule {
   id: string;
   title: string;
+  shortTitle?: string;
+  shortCode?: string;
   subject: string;
   chapterLabel: string;
+  levelRange?: string;
   totalQuestions: number;
   completedQuestions: number;
+  bestScore?: number;
   statusLabel: string;
   questionIds: string[];
-  accentColor: 'blue' | 'teal' | 'orange';
+  accentColor: 'blue' | 'teal' | 'orange' | 'amber';
 }
 
 export interface LiveRoom {

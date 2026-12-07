@@ -53,11 +53,14 @@
     {
       "id": "mat-bab3",
       "title": "Bab 3 · Barisan dan deret",
+      "shortTitle": "Barisan dan deret",
+      "shortCode": "B3",
       "subject": "Matematika",
       "chapterLabel": "Matematika · 10 soal",
+      "levelRange": "C1–C4",
       "totalQuestions": 10,
       "completedQuestions": 6,
-      "statusLabel": "lanjutkan 6/10",
+      "statusLabel": "Sedang",
       "questionIds": [
         "mat3-1",
         "mat3-2",
@@ -70,16 +73,34 @@
         "mat3-9",
         "mat3-10"
       ],
+      "accentColor": "orange"
+    },
+    {
+      "id": "mat-bab2",
+      "title": "Bab 2 · Fungsi",
+      "shortTitle": "Fungsi",
+      "shortCode": "B2",
+      "subject": "Matematika",
+      "chapterLabel": "Matematika · 5 soal",
+      "levelRange": "C1–C4",
+      "totalQuestions": 5,
+      "completedQuestions": 5,
+      "bestScore": 80,
+      "statusLabel": "Selesai",
+      "questionIds": ["func-1", "func-2", "func-3", "func-4", "func-5"],
       "accentColor": "blue"
     },
     {
       "id": "bio-bab2",
       "title": "Bab 2 · Sistem gerak manusia",
+      "shortTitle": "Sistem gerak manusia",
+      "shortCode": "BIO",
       "subject": "Biologi",
       "chapterLabel": "Biologi · 12 soal",
+      "levelRange": "C1–C4",
       "totalQuestions": 12,
       "completedQuestions": 0,
-      "statusLabel": "baru",
+      "statusLabel": "Baru",
       "questionIds": [
         "bio2-1",
         "bio2-2",
@@ -97,15 +118,27 @@
       "accentColor": "teal"
     },
     {
-      "id": "mat-bab2",
-      "title": "Bab 2 · Fungsi dan komposisi",
-      "subject": "Matematika",
-      "chapterLabel": "Matematika · 5 soal",
-      "totalQuestions": 5,
-      "completedQuestions": 2,
-      "statusLabel": "lanjutkan 2/5",
-      "questionIds": ["func-1", "func-2", "func-3", "func-4", "func-5"],
-      "accentColor": "orange"
+      "id": "sej-bab1",
+      "title": "Bab 1 · Pergerakan nasional",
+      "shortTitle": "Pergerakan nasional",
+      "shortCode": "SEJ",
+      "subject": "Sejarah",
+      "chapterLabel": "Sejarah · 8 soal",
+      "levelRange": "C1–C4",
+      "totalQuestions": 8,
+      "completedQuestions": 0,
+      "statusLabel": "Baru",
+      "questionIds": [
+        "sej1-1",
+        "sej1-2",
+        "sej1-3",
+        "sej1-4",
+        "sej1-5",
+        "sej1-6",
+        "sej1-7",
+        "sej1-8"
+      ],
+      "accentColor": "amber"
     }
   ],
   "notifications": [
@@ -135,14 +168,14 @@
     }
   ],
   "leaderboard": [
-    { "id": "stu-01", "name": "Nadhira Putri", "initials": "NP", "className": "XI IPA 2", "points": 1020, "accuracy": 86, "streakDays": 6 },
-    { "id": "stu-rara", "name": "Rara Anindita", "initials": "RA", "className": "XI IPA 2", "points": 940, "accuracy": 78, "streakDays": 4, "isCurrentUser": true },
-    { "id": "stu-03", "name": "Bagas Pratama", "initials": "BP", "className": "XI IPA 2", "points": 910, "accuracy": 81, "streakDays": 5 },
-    { "id": "stu-04", "name": "Kirana Lestari", "initials": "KL", "className": "XI IPA 2", "points": 875, "accuracy": 77, "streakDays": 3 },
-    { "id": "stu-05", "name": "Dimas Saputra", "initials": "DS", "className": "XI IPA 2", "points": 840, "accuracy": 74, "streakDays": 4 },
-    { "id": "stu-06", "name": "Alya Zahra", "initials": "AZ", "className": "XI IPA 2", "points": 810, "accuracy": 76, "streakDays": 2 },
-    { "id": "stu-07", "name": "Fajar Nugroho", "initials": "FN", "className": "XI IPA 2", "points": 785, "accuracy": 72, "streakDays": 3 },
-    { "id": "stu-08", "name": "Salsaabila", "initials": "SA", "className": "XI IPA 2", "points": 760, "accuracy": 75, "streakDays": 2 },
+    { "id": "stu-01", "name": "Nadhira Putri", "initials": "NP", "className": "XI IPA 2", "points": 1020, "monthlyPoints": 4380, "rankChange": 0, "accuracy": 86, "streakDays": 6 },
+    { "id": "stu-rara", "name": "Rara Anindita", "initials": "RA", "className": "XI IPA 2", "points": 940, "monthlyPoints": 4280, "rankChange": 1, "accuracy": 78, "streakDays": 4, "isCurrentUser": true },
+    { "id": "stu-03", "name": "Bagas Pratama", "initials": "BP", "className": "XI IPA 2", "points": 910, "monthlyPoints": 4120, "rankChange": 1, "accuracy": 81, "streakDays": 5 },
+    { "id": "stu-04", "name": "Kirana Lestari", "initials": "KL", "className": "XI IPA 2", "points": 875, "monthlyPoints": 3990, "rankChange": 2, "accuracy": 77, "streakDays": 3 },
+    { "id": "stu-05", "name": "Dimas Saputra", "initials": "DS", "className": "XI IPA 2", "points": 840, "monthlyPoints": 3890, "rankChange": -1, "accuracy": 74, "streakDays": 4 },
+    { "id": "stu-06", "name": "Alya Zahra", "initials": "AZ", "className": "XI IPA 2", "points": 810, "monthlyPoints": 3740, "rankChange": 1, "accuracy": 76, "streakDays": 2 },
+    { "id": "stu-07", "name": "Fajar Nugroho", "initials": "FN", "className": "XI IPA 2", "points": 785, "monthlyPoints": 3610, "rankChange": 0, "accuracy": 72, "streakDays": 3 },
+    { "id": "stu-08", "name": "Salsaabila", "initials": "SA", "className": "XI IPA 2", "points": 760, "monthlyPoints": 3520, "rankChange": -2, "accuracy": 75, "streakDays": 2 },
     { "id": "stu-09", "name": "Rizky Ramadhan", "initials": "RR", "className": "XI IPA 2", "points": 740, "accuracy": 70, "streakDays": 1 },
     { "id": "stu-10", "name": "Citra Maharani", "initials": "CM", "className": "XI IPA 2", "points": 715, "accuracy": 69, "streakDays": 2 },
     { "id": "stu-11", "name": "Hendra Wijaya", "initials": "HW", "className": "XI IPA 2", "points": 690, "accuracy": 68, "streakDays": 1 },

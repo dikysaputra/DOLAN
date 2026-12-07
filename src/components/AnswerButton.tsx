@@ -16,10 +16,10 @@ interface AnswerButtonProps {
 }
 
 const OPTION_STYLES: Record<OptionKey, { bg: string; badge: string }> = {
-  A: { bg: 'bg-[#A5B4FC] hover:bg-[#93A4FB]', badge: 'bg-[#0F0F2E]/12 text-[#0F0F2E]' },
-  B: { bg: 'bg-[#FDBA74] hover:bg-[#FCA952]', badge: 'bg-[#0F0F2E]/12 text-[#0F0F2E]' },
-  C: { bg: 'bg-[#5EEAD4] hover:bg-[#3FE3CA]', badge: 'bg-[#0F0F2E]/12 text-[#0F0F2E]' },
-  D: { bg: 'bg-[#F9A8D4] hover:bg-[#F78EC7]', badge: 'bg-[#0F0F2E]/12 text-[#0F0F2E]' },
+  A: { bg: 'bg-[#A9B5F8] hover:bg-[#97A5F6]', badge: 'bg-[#10112F]/12 text-[#10112F]' },
+  B: { bg: 'bg-[#FFBC79] hover:bg-[#FFA957]', badge: 'bg-[#10112F]/12 text-[#10112F]' },
+  C: { bg: 'bg-[#59E2CF] hover:bg-[#3FD8C3]', badge: 'bg-[#10112F]/12 text-[#10112F]' },
+  D: { bg: 'bg-[#F2A2D1] hover:bg-[#EE8CC5]', badge: 'bg-[#10112F]/12 text-[#10112F]' },
 };
 
 export const AnswerButton: React.FC<AnswerButtonProps> = ({
@@ -39,15 +39,15 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
   let opacityClass = '';
 
   if (revealState === 'correct') {
-    ringClass = 'ring-4 ring-white shadow-lg shadow-[#5EEAD4]/30';
+    ringClass = 'ring-4 ring-white shadow-lg shadow-[#59E2CF]/30';
   } else if (revealState === 'wrong') {
     ringClass = 'ring-4 ring-rose-500';
   } else if (revealState === 'dimmed') {
     opacityClass = 'opacity-45';
   } else if (selected) {
-    ringClass = 'ring-4 ring-white scale-[1.01]';
+    ringClass = 'ring-4 ring-white scale-[0.98]';
   } else if (isTopSuggestion) {
-    ringClass = 'ring-3 ring-[#F97316]';
+    ringClass = 'ring-3 ring-[#FF8218]';
   }
 
   if (layout === 'row') {
@@ -56,7 +56,7 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
         type="button"
         onClick={onClick}
         disabled={disabled}
-        className={`w-full min-h-[58px] rounded-2xl px-4 py-3 text-left text-[#0F0F2E] transition-all duration-150 active:scale-[0.98] flex items-center justify-between gap-3 ${palette.bg} ${ringClass} ${opacityClass} disabled:cursor-not-allowed`}
+        className={`w-full min-h-[58px] rounded-2xl px-4 py-3 text-left text-[#10112F] transition-all duration-150 active:scale-[0.98] flex items-center justify-between gap-3 cursor-pointer ${palette.bg} ${ringClass} ${opacityClass} disabled:cursor-not-allowed`}
       >
         <div className="flex items-center gap-3 min-w-0">
           <span
@@ -64,7 +64,7 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
           >
             {optionKey}
           </span>
-          <span className="font-semibold text-[15px] leading-snug text-[#0F0F2E] break-words">
+          <span className="font-semibold text-[15px] leading-snug text-[#10112F] break-words">
             {text}
           </span>
         </div>
@@ -72,12 +72,12 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
         {typeof voteCount === 'number' && (
           <div className="flex items-center gap-1.5 shrink-0">
             {isTopSuggestion && (
-              <span className="inline-flex items-center gap-1 bg-[#0F0F2E] text-[#FDBA74] text-[10px] font-bold px-2 py-0.5 rounded-lg whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 bg-[#10112F] text-[#FFBC79] text-[10px] font-bold px-2 py-0.5 rounded-lg whitespace-nowrap">
                 <Sparkles className="w-3 h-3" />
                 Saran
               </span>
             )}
-            <span className="font-mono text-xs font-bold tabular-nums bg-white/60 text-[#0F0F2E] px-2.5 py-1 rounded-xl whitespace-nowrap">
+            <span className="font-mono text-xs font-bold tabular-nums bg-white/60 text-[#10112F] px-2.5 py-1 rounded-xl whitespace-nowrap">
               {voteCount} suara
             </span>
           </div>
@@ -91,24 +91,24 @@ export const AnswerButton: React.FC<AnswerButtonProps> = ({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-[96px] rounded-2xl p-3.5 text-left text-[#0F0F2E] transition-all duration-150 active:scale-[0.97] flex flex-col justify-between shadow-md shadow-black/15 ${palette.bg} ${ringClass} ${opacityClass} disabled:cursor-not-allowed`}
+      className={`relative min-h-[132px] rounded-2xl p-4 text-center text-[#10112F] transition-all duration-150 active:scale-[0.97] flex flex-col items-center justify-center gap-1.5 shadow-md shadow-black/15 cursor-pointer ${palette.bg} ${ringClass} ${opacityClass} disabled:cursor-not-allowed`}
     >
-      <div className="flex items-center justify-between w-full">
-        <span
-          className={`w-7 h-7 rounded-lg font-display font-bold text-sm flex items-center justify-center ${palette.badge}`}
-        >
-          {optionKey}
-        </span>
+      {(revealState === 'correct' || revealState === 'wrong') && (
+        <div className="absolute top-2.5 right-2.5">
+          {revealState === 'correct' && (
+            <CheckCircle2 className="w-5 h-5 text-[#10112F]" aria-label="Jawaban benar" />
+          )}
+          {revealState === 'wrong' && (
+            <XCircle className="w-5 h-5 text-rose-700" aria-label="Jawaban salah" />
+          )}
+        </div>
+      )}
 
-        {revealState === 'correct' && (
-          <CheckCircle2 className="w-5 h-5 text-[#0F0F2E]" aria-label="Jawaban benar" />
-        )}
-        {revealState === 'wrong' && (
-          <XCircle className="w-5 h-5 text-rose-700" aria-label="Jawaban salah" />
-        )}
-      </div>
+      <span className="font-display font-extrabold text-[26px] leading-none text-[#10112F]">
+        {optionKey}
+      </span>
 
-      <span className="mt-2 font-display font-bold text-[15px] leading-snug text-[#0F0F2E] break-words">
+      <span className="font-display font-semibold text-[15px] leading-snug text-[#10112F] break-words">
         {text}
       </span>
     </button>

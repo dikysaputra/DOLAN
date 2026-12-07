@@ -2,31 +2,37 @@ import React from 'react';
 
 interface DolanLogoProps {
   size?: 'sm' | 'md' | 'lg';
+  tilted?: boolean;
   className?: string;
 }
 
-export const DolanLogo: React.FC<DolanLogoProps> = ({ size = 'md', className = '' }) => {
+export const DolanLogo: React.FC<DolanLogoProps> = ({
+  size = 'md',
+  tilted = false,
+  className = '',
+}) => {
   const dimensions = {
-    sm: 'w-9 h-9 rounded-xl',
-    md: 'w-14 h-14 rounded-2xl',
-    lg: 'w-24 h-24 rounded-3xl',
+    sm: 'w-9 h-9 rounded-xl p-1',
+    md: 'w-14 h-14 rounded-2xl p-2',
+    lg: 'w-24 h-24 rounded-3xl p-3',
   }[size];
 
   return (
     <div
-      className={`inline-flex items-center justify-center bg-white/15 backdrop-blur-sm shadow-lg shadow-black/15 p-1.5 ${dimensions} ${className}`}
+      className={`inline-flex items-center justify-center bg-white shadow-lg shadow-black/15 ${dimensions} ${
+        tilted ? '-rotate-6' : ''
+      } ${className}`}
       aria-hidden="true"
     >
       <svg viewBox="0 0 100 100" className="w-full h-full" fill="none">
-        <rect x="6" y="6" width="40" height="40" rx="11" fill="#A5B4FC" />
-        <rect x="54" y="6" width="40" height="40" rx="11" fill="#FDBA74" />
-        <rect x="6" y="54" width="40" height="40" rx="11" fill="#5EEAD4" />
-        <rect x="54" y="54" width="40" height="40" rx="11" fill="#F9A8D4" />
-        <circle cx="50" cy="50" r="19" fill="#0F0F2E" />
+        <rect x="4" y="4" width="42" height="42" rx="12" fill="#FFBC79" />
+        <rect x="54" y="4" width="42" height="42" rx="12" fill="#315FE5" />
         <path
-          d="M50 36L53.9 44.3L63 45.5L56.3 51.9L58 60.9L50 56.5L42 60.9L43.7 51.9L37 45.5L46.1 44.3L50 36Z"
-          fill="#FACC15"
+          d="M75 15L77.9 21.3L84.8 22.1L79.7 26.8L81.1 33.6L75 30.2L68.9 33.6L70.3 26.8L65.2 22.1L72.1 21.3L75 15Z"
+          fill="#FFFFFF"
         />
+        <rect x="4" y="54" width="42" height="42" rx="12" fill="#59E2CF" />
+        <rect x="54" y="54" width="42" height="42" rx="12" fill="#A9B5F8" />
       </svg>
     </div>
   );

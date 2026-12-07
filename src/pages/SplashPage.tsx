@@ -3,18 +3,20 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { DolanLogo } from '../components/DolanLogo';
 import { MobileShell } from '../components/MobileShell';
+import { audioManager } from '../services/audioManager';
 
 export const SplashPage: React.FC = () => {
   const navigate = useNavigate();
-  const [progress, setProgress] = useState(12);
+  const [progress, setProgress] = useState(14);
 
   useEffect(() => {
+    void audioManager.playBgm('splash');
     const start = Date.now();
-    const duration = 2000;
+    const duration = 2200;
 
     const interval = window.setInterval(() => {
       const elapsed = Date.now() - start;
-      const pct = Math.min(100, Math.round(12 + (elapsed / duration) * 88));
+      const pct = Math.min(100, Math.round(14 + (elapsed / duration) * 86));
       setProgress(pct);
     }, 45);
 
@@ -28,10 +30,33 @@ export const SplashPage: React.FC = () => {
     };
   }, [navigate]);
 
+  const handleEnter = () => {
+    audioManager.playSfx('click');
+    navigate('/beranda', { replace: true });
+  };
+
   return (
     <MobileShell theme="blue">
-      <div className="flex-1 flex flex-col justify-between px-7 py-10 text-center">
-        <div className="h-6" />
+      {/* Subtle decorative rounded square shapes in corners */}
+      <div
+        className="pointer-events-none absolute -top-3 right-6 w-16 h-16 rounded-2xl bg-white/8 rotate-12"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute top-10 -right-3 w-12 h-12 rounded-xl bg-white/8 -rotate-12"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute bottom-12 -left-4 w-18 h-18 rounded-2xl bg-white/8 rotate-15"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -bottom-3 left-10 w-12 h-12 rounded-xl bg-white/8 -rotate-12"
+        aria-hidden="true"
+      />
+
+      <div className="flex-1 flex flex-col justify-between px-7 py-10 text-center relative z-10">
+        <div className="h-8" />
 
         <motion.div
           initial={{ opacity: 0, y: 14, scale: 0.96 }}
@@ -39,45 +64,47 @@ export const SplashPage: React.FC = () => {
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           className="flex flex-col items-center"
         >
-          <DolanLogo size="lg" />
+          <DolanLogo size="lg" tilted />
 
-          <h1 className="mt-6 font-display text-4xl font-extrabold tracking-tight text-white">
+          <h1 className="mt-7 font-display text-[40px] font-extrabold tracking-[0.08em] text-white leading-none">
             DOLAN
           </h1>
-          <p className="mt-1.5 text-sm font-medium text-blue-100 max-w-[260px] leading-snug">
-            Digital Olah Logika Ajar Nusantara
-          </p>
-
-          <div className="mt-4 inline-flex items-center px-4 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-semibold text-white tracking-wide">
-            Main sambil mikir
-          </div>
-
-          <div className="mt-10 w-52">
-            <div className="h-2 w-full rounded-full bg-white/20 overflow-hidden">
-              <div
-                className="h-full rounded-full bg-[#5EEAD4] transition-all duration-100"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <p className="mt-2 text-[11px] font-medium text-blue-100/90 tabular-nums">
-              Menyiapkan arena belajar... {progress}%
-            </p>
-          </div>
-        </motion.div>
-
-        <footer className="space-y-2">
-          <p className="text-[11px] leading-relaxed text-blue-100/90 font-medium">
-            Dikembangkan oleh Pendidikan Teknologi Informasi
+          <p className="mt-2.5 text-sm font-medium text-blue-100 max-w-[230px] leading-snug">
+            Digital Olah Logika
             <br />
-            <span className="font-semibold text-white">Universitas Nurul Huda</span>
+            Ajar Nusantara
           </p>
+
           <button
             type="button"
-            onClick={() => navigate('/beranda', { replace: true })}
-            className="min-h-[44px] px-4 text-xs font-semibold text-white/80 hover:text-white underline underline-offset-4"
+            onClick={handleEnter}
+            className="mt-4 inline-flex items-center px-5 py-1.5 rounded-full bg-white/15 hover:bg-white/22 border border-white/25 text-xs font-semibold text-white tracking-wide transition-colors cursor-pointer"
           >
-            Lewati
+            Main sambil mikir
           </button>
+        </motion.div>
+
+        <footer className="flex flex-col items-center space-y-3">
+          <div className="w-28 h-1 rounded-full bg-white/25 overflow-hidden mb-2">
+            <div
+              className="h-full rounded-full bg-white transition-all duration-100"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+
+          <div className="w-11 h-11 rounded-xl border border-white/25 bg-white/8 flex flex-col items-center justify-center leading-none">
+            <span className="text-[8px] font-medium text-blue-100">Logo</span>
+            <span className="text-[9px] font-extrabold text-white mt-0.5">UNUHA</span>
+          </div>
+
+          <div className="space-y-0.5">
+            <p className="text-[11px] text-blue-100/90 font-medium">Dikembangkan oleh</p>
+            <p className="text-[11.5px] leading-relaxed text-white font-bold">
+              Pendidikan Teknologi Informasi
+              <br />
+              Universitas Nurul Huda
+            </p>
+          </div>
         </footer>
       </div>
     </MobileShell>

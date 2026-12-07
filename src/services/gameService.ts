@@ -15,6 +15,7 @@ import type {
 const STORAGE_KEYS = {
   STUDENT: 'dolan_student_v1',
   PRACTICE: 'dolan_practice_v1',
+  PRACTICE_META: 'dolan_practice_meta_v1',
   NOTIFICATIONS: 'dolan_notifications_v1',
   REBUT_SAWAH: 'dolan_rebut_sawah_v1',
 } as const;
@@ -23,6 +24,7 @@ const ALL_QUESTIONS: Question[] = [
   ...(questionsData.matematika_bab3 as Question[]),
   ...(questionsData.matematika_bab2_fungsi as Question[]),
   ...(questionsData.biologi_bab2 as Question[]),
+  ...(questionsData.sejarah_pergerakan as Question[]),
 ];
 
 const QUESTION_MAP = new Map<string, Question>(ALL_QUESTIONS.map((q) => [q.id, q]));
@@ -140,21 +142,37 @@ export const gameService = {
   getPracticeModules(): PracticeModule[] {
     const baseModules = mockData.practiceModules as PracticeModule[];
     const progressMap = safeReadStorage<Record<string, number>>(STORAGE_KEYS.PRACTICE, {});
+    const meta = safeReadStorage<{ bestScores?: Record<string, number>; lastModuleId?: string }>(
+      STORAGE_KEYS.PRACTICE_META,
+      {}
+    );
     return baseModules.map((mod) => {
       const completed = progressMap[mod.id] ?? mod.completedQuestions;
       const clamped = Math.min(mod.totalQuestions, Math.max(0, completed));
-      let statusLabel = 'baru';
+      const bestScore = meta.bestScores?.[mod.id] ?? mod.bestScore;
+      let statusLabel = 'Baru';
       if (clamped >= mod.totalQuestions) {
-        statusLabel = `selesai ${clamped}/${mod.totalQuestions}`;
+        statusLabel = 'Selesai';
       } else if (clamped > 0) {
-        statusLabel = `lanjutkan ${clamped}/${mod.totalQuestions}`;
+        statusLabel = 'Sedang';
       }
       return {
         ...mod,
         completedQuestions: clamped,
+        bestScore,
         statusLabel,
       };
     });
+  },
+
+  getLastPracticedModule(): PracticeModule {
+    const modules = this.getPracticeModules();
+    const meta = safeReadStorage<{ lastModuleId?: string }>(STORAGE_KEYS.PRACTICE_META, {});
+    if (meta.lastModuleId) {
+      const found = modules.find((m) => m.id === meta.lastModuleId);
+      if (found) return found;
+    }
+    return modules.find((m) => m.statusLabel === 'Sedang') ?? modules[0];
   },
 
   getPracticeModuleById(moduleId: string): PracticeModule | undefined {
@@ -166,11 +184,36 @@ export const gameService = {
     const prev = progressMap[moduleId] ?? 0;
     progressMap[moduleId] = Math.max(prev, completedCount);
     safeWriteStorage(STORAGE_KEYS.PRACTICE, progressMap);
+
+    const meta = safeReadStorage<{ bestScores?: Record<string, number>; lastModuleId?: string }>(
+      STORAGE_KEYS.PRACTICE_META,
+      {}
+    );
+    safeWriteStorage(STORAGE_KEYS.PRACTICE_META, { ...meta, lastModuleId: moduleId });
+    return this.getPracticeModules();
+  },
+
+  savePracticeScore(moduleId: string, scorePercent: number): PracticeModule[] {
+    const meta = safeReadStorage<{ bestScores?: Record<string, number>; lastModuleId?: string }>(
+      STORAGE_KEYS.PRACTICE_META,
+      {}
+    );
+    const prevBest = meta.bestScores?.[moduleId] ?? 0;
+    safeWriteStorage(STORAGE_KEYS.PRACTICE_META, {
+      lastModuleId: moduleId,
+      bestScores: {
+        ...(meta.bestScores ?? {}),
+        [moduleId]: Math.max(prevBest, scorePercent),
+      },
+    });
     return this.getPracticeModules();
   },
 
   // --- Leaderboard ---
-  getLeaderboardRaw(studentOverride?: StudentProfile): LeaderboardEntry[] {
+  getLeaderboardRaw(
+    studentOverride?: StudentProfile,
+    period: 'week' | 'month' = 'week'
+  ): LeaderboardEntry[] {
     const baseStudent = studentOverride ?? {
       ...(mockData.student as StudentProfile),
       ...safeReadStorage<Partial<StudentProfile>>(STORAGE_KEYS.STUDENT, {}),
@@ -181,19 +224,34 @@ export const gameService = {
           ...item,
           name: baseStudent.name,
           initials: baseStudent.initials,
-          points: baseStudent.weeklyPoints,
+          points: period === 'month' ? baseStudent.totalPoints : baseStudent.weeklyPoints,
           accuracy: baseStudent.accuracy,
           streakDays: baseStudent.streakDays,
           isCurrentUser: true,
         };
       }
-      return item;
+      return {
+        ...item,
+        points:
+          period === 'month'
+            ? (item.monthlyPoints ?? Math.round(item.points * 4.2))
+            : item.points,
+      };
     });
     return raw.sort((a, b) => b.points - a.points);
   },
 
-  getLeaderboard(): LeaderboardEntry[] {
-    return this.getLeaderboardRaw();
+  getLeaderboard(period: 'week' | 'month' = 'week'): LeaderboardEntry[] {
+    return this.getLeaderboardRaw(undefined, period);
+  },
+
+  getTeamLeaderboard(period: 'week' | 'month' = 'week'): TeamInfo[] {
+    const state = this.getRebutSawahState();
+    const list = (state.teams ?? (mockData.teams as TeamInfo[])).map((t) => ({
+      ...t,
+      score: period === 'month' ? t.score * 4 + 120 : t.score,
+    }));
+    return list.sort((a, b) => b.score - a.score);
   },
 
   // --- Notifications ---
@@ -303,6 +361,7 @@ export const gameService = {
   resetAllDemoData(): void {
     localStorage.removeItem(STORAGE_KEYS.STUDENT);
     localStorage.removeItem(STORAGE_KEYS.PRACTICE);
+    localStorage.removeItem(STORAGE_KEYS.PRACTICE_META);
     localStorage.removeItem(STORAGE_KEYS.NOTIFICATIONS);
     localStorage.removeItem(STORAGE_KEYS.REBUT_SAWAH);
   },

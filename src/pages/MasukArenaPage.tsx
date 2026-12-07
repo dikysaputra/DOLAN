@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { AlertCircle, ArrowLeft, QrCode, ArrowRight } from 'lucide-react';
-import { DolanLogo } from '../components/DolanLogo';
+import { AlertCircle, ArrowLeft, QrCode } from 'lucide-react';
 import { MobileShell } from '../components/MobileShell';
 import { QRScannerModal } from '../components/QRScannerModal';
+import { audioManager } from '../services/audioManager';
 import { gameService } from '../services/gameService';
 
 export const MasukArenaPage: React.FC = () => {
@@ -18,6 +18,10 @@ export const MasukArenaPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
 
+  useEffect(() => {
+    void audioManager.playBgm('join');
+  }, []);
+
   const handleCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const digits = gameService.normalizeRoomCode(e.target.value);
     setRoomCode(digits);
@@ -28,16 +32,19 @@ export const MasukArenaPage: React.FC = () => {
     e.preventDefault();
     const cleanedNick = nickname.trim();
     if (!cleanedNick) {
+      audioManager.playSfx('error');
       setError('Masukkan nama panggilanmu terlebih dahulu.');
       return;
     }
 
     const result = gameService.validateRoomCode(roomCode);
     if (!result.valid || !result.room) {
+      audioManager.playSfx('error');
       setError(result.error ?? 'Kode room tidak valid.');
       return;
     }
 
+    audioManager.playSfx('join-room');
     gameService.updateNickname(cleanedNick);
     if (result.room.mode === 'rebut-sawah') {
       navigate(`/rebut-sawah/${result.room.code}`);
@@ -47,6 +54,7 @@ export const MasukArenaPage: React.FC = () => {
   };
 
   const handleQRDetected = (detectedCode: string) => {
+    audioManager.playSfx('select');
     const normalized = gameService.normalizeRoomCode(detectedCode);
     setRoomCode(normalized);
     setScannerOpen(false);
@@ -59,95 +67,106 @@ export const MasukArenaPage: React.FC = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25 }}
-        className="flex-1 flex flex-col px-5 pt-4 pb-8"
+        className="flex-1 flex flex-col px-6 pt-4 pb-7"
       >
-        {/* Top bar */}
-        <header className="flex items-center justify-between">
+        {/* Subtle Back Button */}
+        <header className="flex items-center">
           <button
             type="button"
-            onClick={() => navigate('/beranda')}
-            className="min-w-[44px] min-h-[44px] rounded-2xl bg-white/10 hover:bg-white/15 flex items-center justify-center text-white transition-colors"
+            onClick={() => {
+              audioManager.playSfx('click');
+              navigate('/beranda');
+            }}
+            className="w-10 h-10 rounded-xl bg-white/8 hover:bg-white/15 flex items-center justify-center text-white transition-colors cursor-pointer"
             aria-label="Kembali ke Beranda"
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <span className="text-xs font-medium text-slate-300">Masuk Arena Kelas</span>
-          <div className="w-11" />
         </header>
 
-        {/* Brand & Instruction */}
+        {/* Brand & Title */}
         <div className="mt-6 flex flex-col items-center text-center">
-          <DolanLogo size="md" />
+          <div className="w-14 h-14 rounded-2xl bg-[#315FE5] flex items-center justify-center shadow-lg shadow-[#315FE5]/30">
+            <span className="font-display text-2xl font-extrabold text-white">A</span>
+          </div>
           <h1 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-white">
             ASALink Arena
           </h1>
-          <p className="mt-1.5 text-sm text-slate-300 max-w-[280px]">
+          <p className="mt-1.5 text-[13px] text-slate-400 max-w-[260px] leading-snug">
             Masukkan kode yang tampil di smartboard kelas.
           </p>
         </div>
 
-        {/* Form */}
+        {/* Minimalist Dark Form */}
         <form onSubmit={handleSubmit} className="mt-7 space-y-4 flex-1 flex flex-col">
-          <div className="rounded-3xl bg-[#16163F] border border-white/10 p-5 space-y-4 shadow-xl shadow-black/25">
-            <div>
-              <label htmlFor="room-code-input" className="block text-xs font-semibold text-slate-300 mb-2">
-                Kode room (6 digit)
-              </label>
-              <input
-                id="room-code-input"
-                type="text"
-                inputMode="numeric"
-                autoComplete="off"
-                placeholder="482 913"
-                value={gameService.formatRoomCode(roomCode)}
-                onChange={handleCodeChange}
-                className="w-full min-h-[58px] rounded-2xl bg-[#0F0F2E] border border-white/15 focus:border-[#F97316] focus:outline-none px-4 text-center font-mono text-2xl font-bold tracking-[0.22em] text-[#FDBA74] placeholder:text-slate-600 tabular-nums"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="nickname-input" className="block text-xs font-semibold text-slate-300 mb-2">
-                Nama panggilan
-              </label>
-              <input
-                id="nickname-input"
-                type="text"
-                maxLength={24}
-                placeholder="Contoh: Rara"
-                value={nickname}
-                onChange={(e) => {
-                  setNickname(e.target.value);
-                  if (error) setError(null);
-                }}
-                className="w-full min-h-[48px] rounded-2xl bg-[#0F0F2E] border border-white/15 focus:border-[#2F5FE8] focus:outline-none px-4 text-sm font-medium text-white placeholder:text-slate-500"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setScannerOpen(true)}
-              className="w-full min-h-[48px] rounded-2xl bg-white/10 hover:bg-white/15 border border-white/10 text-sm font-semibold text-[#5EEAD4] flex items-center justify-center gap-2 transition-colors"
+          <div>
+            <label
+              htmlFor="room-code-input"
+              className="block text-xs font-semibold text-slate-300 mb-2"
             >
-              <QrCode className="w-4 h-4" />
-              Pindai QR di smartboard
-            </button>
+              Kode room
+            </label>
+            <input
+              id="room-code-input"
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="482 913"
+              value={gameService.formatRoomCode(roomCode)}
+              onChange={handleCodeChange}
+              className="w-full min-h-[68px] rounded-2xl bg-[#1D204F] border border-white/10 focus:border-[#FF8218] focus:outline-none px-4 text-center font-mono text-[28px] font-extrabold tracking-[0.24em] text-[#FFBC79] placeholder:text-[#FFBC79]/30 tabular-nums"
+            />
           </div>
 
-          {/* Demo room quick buttons */}
-          <div className="space-y-1.5">
-            <p className="text-[11px] font-medium text-slate-400 px-1">
-              Room aktif kelas XI IPA 2 (ketuk untuk mengisi):
+          <div>
+            <label
+              htmlFor="nickname-input"
+              className="block text-xs font-semibold text-slate-300 mb-2"
+            >
+              Nama panggilan
+            </label>
+            <input
+              id="nickname-input"
+              type="text"
+              maxLength={24}
+              placeholder="Contoh: Rara"
+              value={nickname}
+              onChange={(e) => {
+                setNickname(e.target.value);
+                if (error) setError(null);
+              }}
+              className="w-full min-h-[50px] rounded-xl bg-[#1D204F] border border-white/10 focus:border-[#315FE5] focus:outline-none px-4 text-sm font-medium text-white placeholder:text-slate-500"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              audioManager.playSfx('click');
+              setScannerOpen(true);
+            }}
+            className="w-full min-h-[48px] rounded-xl bg-white/4 hover:bg-white/10 border border-white/15 text-xs font-semibold text-slate-200 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          >
+            <QrCode className="w-4 h-4 text-slate-300" />
+            <span>Pindai QR di smartboard</span>
+          </button>
+
+          {/* Demo room quick-fill */}
+          <div className="space-y-1.5 pt-1">
+            <p className="text-[11px] font-medium text-slate-400">
+              Room aktif kelas (ketuk untuk mengisi):
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => {
+                  audioManager.playSfx('select');
                   setRoomCode('482913');
                   setError(null);
                 }}
-                className="min-h-[44px] rounded-2xl bg-white/8 hover:bg-white/14 border border-white/10 px-3 py-2 text-left transition-colors"
+                className="min-h-[44px] rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 px-3 py-2 text-left transition-colors cursor-pointer"
               >
-                <span className="block font-mono text-xs font-bold text-[#FDBA74] tabular-nums">
+                <span className="block font-mono text-xs font-bold text-[#FFBC79] tabular-nums">
                   482 913
                 </span>
                 <span className="block text-[11px] text-slate-300 truncate">
@@ -157,12 +176,13 @@ export const MasukArenaPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => {
+                  audioManager.playSfx('select');
                   setRoomCode('731504');
                   setError(null);
                 }}
-                className="min-h-[44px] rounded-2xl bg-white/8 hover:bg-white/14 border border-white/10 px-3 py-2 text-left transition-colors"
+                className="min-h-[44px] rounded-xl bg-white/6 hover:bg-white/12 border border-white/10 px-3 py-2 text-left transition-colors cursor-pointer"
               >
-                <span className="block font-mono text-xs font-bold text-[#5EEAD4] tabular-nums">
+                <span className="block font-mono text-xs font-bold text-[#59E2CF] tabular-nums">
                   731 504
                 </span>
                 <span className="block text-[11px] text-slate-300 truncate">
@@ -175,7 +195,7 @@ export const MasukArenaPage: React.FC = () => {
           {error && (
             <div
               role="alert"
-              className="rounded-2xl bg-rose-500/15 border border-rose-400/30 px-4 py-3 flex items-start gap-2.5 text-xs text-rose-200"
+              className="rounded-xl bg-rose-500/15 border border-rose-400/30 px-4 py-3 flex items-start gap-2.5 text-xs text-rose-200"
             >
               <AlertCircle className="w-4 h-4 text-rose-300 shrink-0 mt-0.5" />
               <span>{error}</span>
@@ -185,10 +205,9 @@ export const MasukArenaPage: React.FC = () => {
           <div className="mt-auto pt-3">
             <button
               type="submit"
-              className="w-full min-h-[52px] rounded-2xl bg-[#F97316] hover:bg-[#EA580C] text-white font-display font-bold text-base shadow-lg shadow-[#F97316]/30 flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+              className="w-full min-h-[52px] rounded-2xl bg-[#FF8218] hover:bg-[#EA7310] text-[#10112F] font-display font-extrabold text-base shadow-lg shadow-[#FF8218]/25 flex items-center justify-center transition-transform active:scale-[0.98] cursor-pointer"
             >
-              <span>Masuk arena</span>
-              <ArrowRight className="w-5 h-5" />
+              Masuk arena
             </button>
           </div>
         </form>
