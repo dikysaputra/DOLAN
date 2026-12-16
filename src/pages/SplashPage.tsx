@@ -3,11 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { DolanLogo } from '../components/DolanLogo';
 import { MobileShell } from '../components/MobileShell';
+import { getAuthToken } from '../services/api';
 import { audioManager } from '../services/audioManager';
 
 export const SplashPage: React.FC = () => {
   const navigate = useNavigate();
   const [progress, setProgress] = useState(14);
+  const targetRoute = getAuthToken() ? '/beranda' : '/masuk';
 
   useEffect(() => {
     void audioManager.playBgm('splash');
@@ -21,18 +23,18 @@ export const SplashPage: React.FC = () => {
     }, 45);
 
     const timer = window.setTimeout(() => {
-      navigate('/beranda', { replace: true });
+      navigate(targetRoute, { replace: true });
     }, duration);
 
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(timer);
     };
-  }, [navigate]);
+  }, [navigate, targetRoute]);
 
   const handleEnter = () => {
     audioManager.playSfx('click');
-    navigate('/beranda', { replace: true });
+    navigate(targetRoute, { replace: true });
   };
 
   return (

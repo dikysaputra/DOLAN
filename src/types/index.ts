@@ -113,3 +113,202 @@ export interface GridTile {
   owner: TeamId | null;
   isLumbung?: boolean;
 }
+
+// --- API DTOs (DOLAN REST API) ---
+
+export type ApiQuestionType = 'pilihan_ganda' | 'benar_salah' | 'isian';
+export type ApiYakin = 'ragu' | 'cukup' | 'yakin';
+
+export interface ApiSiswa {
+  id: number;
+  nama: string;
+  kelas: string;
+  tim: TeamId;
+}
+
+export interface ApiSesiBerlangsung {
+  id: number;
+  nama: string;
+  template: 'speed_clash' | 'rebut_sawah';
+  mode: 'latihan' | 'arena';
+  kodeRoom: string;
+  mulaiAt: string | null;
+  kuisJudul: string;
+}
+
+export interface ApiBerandaResponse {
+  siswa: ApiSiswa;
+  sesiBerlangsung: ApiSesiBerlangsung[];
+  statistik: {
+    jumlahJawaban: number;
+    akurasi: number;
+    latihanSelesai: number;
+    sesiDiikuti: number;
+    poinSesi: number;
+  };
+  latihanTerakhir: Array<{
+    percobaanId: number;
+    kuisId: number;
+    kuisJudul: string;
+    skor: number | null;
+    mulaiAt: string;
+    selesaiAt: string | null;
+  }>;
+}
+
+export interface ApiLatihanKuis {
+  id: number;
+  judul: string;
+  mapel: string;
+  bab: string | null;
+  kelasSasaran: string | null;
+  jumlahSoal: number;
+  skorTerakhir: number | null;
+}
+
+export interface ApiOpsiSiswa {
+  id: number;
+  huruf: OptionKey;
+  teks: string;
+}
+
+export interface ApiSoalSiswa {
+  id: number;
+  tipe: ApiQuestionType;
+  teks: string;
+  bloom: BloomLevel;
+  durasiDetik: number;
+  opsi: ApiOpsiSiswa[];
+}
+
+export interface ApiMulaiLatihanResponse {
+  percobaanId: number;
+  kuisId: number;
+  kuisJudul: string;
+  soal: ApiSoalSiswa[];
+}
+
+export interface ApiJawabLatihanResponse {
+  benar: boolean;
+  kunciHuruf: OptionKey | null;
+  kunciTeks: string;
+  pembahasan: string | null;
+  poin: number;
+  percobaanSelesai: boolean;
+}
+
+export interface ApiHasilLatihanResponse {
+  percobaanId: number;
+  kuisId: number;
+  kuisJudul: string;
+  skor: number;
+  selesai: boolean;
+  jumlahSoal: number;
+  jumlahDijawab: number;
+  jumlahBenar: number;
+  akurasi: number;
+  akurasiBloom: Record<string, number>;
+  nomorSalah: number[];
+  belumDijawab: number[];
+}
+
+export interface ApiPeringkatResponse {
+  periode: 'minggu' | 'bulan';
+  siswa: Array<{
+    peringkat: number;
+    id: number;
+    nama: string;
+    tim: TeamId;
+    poin: number;
+    saya: boolean;
+  }>;
+  tim: Array<{
+    peringkat: number;
+    tim: TeamId;
+    poin: number;
+    jumlahSiswa: number;
+  }>;
+}
+
+export interface ApiSesiInfo {
+  id: number;
+  nama: string;
+  template: 'speed_clash' | 'rebut_sawah';
+  mode: 'latihan' | 'arena';
+  status: 'terjadwal' | 'berlangsung' | 'selesai';
+  kodeRoom: string;
+  jumlahSoal: number;
+  soalIndeks?: number;
+  tampilJawaban?: boolean;
+  kuisJudul: string;
+  mapel?: string;
+  bab?: string | null;
+  guruNama?: string;
+}
+
+export interface ApiGabungSesiResponse {
+  sesi: ApiSesiInfo;
+  peserta: { tim: TeamId; poin: number };
+}
+
+export interface ApiSesiDetailResponse {
+  sesi: ApiSesiInfo;
+  peserta: { tim: TeamId; poin: number };
+  daftarPeserta: Array<{
+    siswaId: number;
+    nama: string;
+    tim: TeamId;
+    poin: number;
+    tereliminasi: boolean;
+  }>;
+  soal: ApiSoalSiswa[];
+  jawabanSaya: Array<{
+    soalId: number;
+    opsiId: number | null;
+    isian: string | null;
+    benar: boolean;
+    waktuMs: number | null;
+  }>;
+}
+
+export interface ApiJawabSesiResponse {
+  benar: boolean;
+  kunciHuruf: OptionKey | null;
+  kunciTeks: string;
+  pembahasan: string | null;
+  poin: number;
+  totalPoinSesi: number;
+}
+
+export interface ApiPetakRow {
+  id: number;
+  baris: number;
+  kolom: number;
+  nilai: number;
+  timPemilik: TeamId | null;
+}
+
+export interface ApiTimSkor {
+  tim: TeamId;
+  jumlahPetak: number;
+  poinPetak: number;
+  poinPeserta: number;
+  jumlahAnggota: number;
+}
+
+export interface ApiPetakSesiResponse {
+  petak: ApiPetakRow[];
+  timSkor: ApiTimSkor[];
+}
+
+export interface ApiRebutPetakResponse {
+  benar: boolean;
+  kunciHuruf: OptionKey | null;
+  kunciTeks: string;
+  pembahasan: string | null;
+  poinSoal: number;
+  nilaiPetak: number;
+  petakDirebut: boolean;
+  petak: ApiPetakRow[];
+  timSkor: ApiTimSkor[];
+}

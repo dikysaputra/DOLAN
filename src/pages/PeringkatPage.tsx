@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
+import { AlertCircle } from 'lucide-react';
 import { BottomNav } from '../components/BottomNav';
 import { MobileShell } from '../components/MobileShell';
-import { useStudentState } from '../hooks/useStudentState';
+import { ApiError, getInitials, getStoredSiswa, mobileApi } from '../services/api';
 import { audioManager } from '../services/audioManager';
-import { gameService } from '../services/gameService';
+import { TEAM_META } from '../services/gameService';
+import type { ApiPeringkatResponse } from '../types';
 
 type LeaderboardTab = 'Siswa' | 'Tim';
 type TimePeriod = 'week' | 'month';
@@ -15,43 +17,64 @@ interface RankedItem {
   shortName: string;
   initials: string;
   points: number;
-  rankChange: number;
   isCurrentUser: boolean;
   subtitle?: string;
 }
 
 export const PeringkatPage: React.FC = () => {
-  const { student } = useStudentState();
+  const siswa = getStoredSiswa();
   const [activeTab, setActiveTab] = useState<LeaderboardTab>('Siswa');
   const [period, setPeriod] = useState<TimePeriod>('week');
+  const [data, setData] = useState<ApiPeringkatResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setLoading(true);
+    setError(null);
+    void mobileApi
+      .peringkat(period === 'week' ? 'minggu' : 'bulan')
+      .then((res) => {
+        setData(res);
+      })
+      .catch((err) => {
+        setError(err instanceof ApiError ? err.message : 'Gagal memuat peringkat.');
+      })
+      .finally(() => setLoading(false));
+  }, [period]);
 
   const items: RankedItem[] = useMemo(() => {
+    if (!data) return [];
     if (activeTab === 'Siswa') {
-      return gameService.getLeaderboard(period).map((entry) => ({
-        id: entry.id,
-        name: entry.name,
-        shortName: entry.isCurrentUser ? `${student.nickname} (kamu)` : entry.name.split(' ')[0],
-        initials: entry.initials,
-        points: entry.points,
-        rankChange: entry.rankChange ?? 0,
-        isCurrentUser: Boolean(entry.isCurrentUser),
+      return data.siswa.map((entry) => ({
+        id: String(entry.id),
+        name: entry.nama,
+        shortName: entry.saya
+          ? `${entry.nama.split(' ')[0]} (kamu)`
+          : entry.nama.split(' ')[0],
+        initials: getInitials(entry.nama),
+        points: entry.poin,
+        isCurrentUser: entry.saya,
+        subtitle: `Tim ${entry.tim}`,
       }));
     }
 
-    return gameService.getTeamLeaderboard(period).map((team, idx) => ({
-      id: team.id,
-      name: team.name,
-      shortName:
-        team.id === 'A'
-          ? `${team.name.replace('Tim ', '')} (kamu)`
-          : team.name.replace('Tim ', ''),
-      initials: team.shortLabel,
-      points: team.score,
-      rankChange: idx === 0 ? 1 : idx === 2 ? -1 : 0,
-      isCurrentUser: team.id === 'A',
-      subtitle: `Kapten ${team.captainName} · ${team.memberCount} anggota`,
-    }));
-  }, [activeTab, period, student.nickname]);
+    return data.tim.map((t) => {
+      const meta = TEAM_META[t.tim];
+      const isMyTeam = siswa?.tim === t.tim;
+      return {
+        id: t.tim,
+        name: meta.name,
+        shortName: isMyTeam
+          ? `${meta.name.replace('Tim ', '')} (kamu)`
+          : meta.name.replace('Tim ', ''),
+        initials: t.tim,
+        points: t.poin,
+        isCurrentUser: isMyTeam,
+        subtitle: `${t.jumlahSiswa} anggota`,
+      };
+    });
+  }, [data, activeTab, siswa?.tim]);
 
   const top3 = items.slice(0, 3);
   const restList = items.slice(3);
@@ -65,12 +88,10 @@ export const PeringkatPage: React.FC = () => {
 
   useEffect(() => {
     void audioManager.playBgm('leaderboard');
-    if (myIndex >= 0 && myIndex < 3) {
+    if (!loading && myIndex >= 0 && myIndex < 3) {
       audioManager.playSfx('rank-up');
-    } else {
-      audioManager.playSfx('select');
     }
-  }, [myIndex]);
+  }, [myIndex, loading]);
 
   return (
     <MobileShell theme="light" withBottomNav>
@@ -81,15 +102,13 @@ export const PeringkatPage: React.FC = () => {
           transition={{ duration: 0.22 }}
           className="flex-1 px-4 pt-5 pb-4 space-y-4"
         >
-          {/* Header */}
           <header className="flex items-center justify-between">
             <h1 className="font-display text-[26px] font-extrabold text-slate-900 tracking-tight">
               Peringkat
             </h1>
-            <span className="text-xs font-semibold text-slate-500">{student.className}</span>
+            <span className="text-xs font-semibold text-slate-500">{siswa?.kelas ?? 'Kelas'}</span>
           </header>
 
-          {/* Segmented Siswa / Tim Tabs */}
           <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white border border-slate-200/80">
             {(['Siswa', 'Tim'] as const).map((tab) => {
               const active = activeTab === tab;
@@ -113,7 +132,6 @@ export const PeringkatPage: React.FC = () => {
             })}
           </div>
 
-          {/* Time Period Pills */}
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -145,121 +163,116 @@ export const PeringkatPage: React.FC = () => {
             </button>
           </div>
 
-          {/* Light Top 3 Podium */}
-          <section
-            aria-label="Tiga besar"
-            className="pt-2 grid grid-cols-3 gap-2.5 items-end text-center"
-          >
-            {/* #2 Left */}
-            {top3[1] && (
-              <div className="flex flex-col items-center">
-                <div className="w-[52px] h-[52px] rounded-full bg-[#5EEAD4] text-slate-900 font-display font-extrabold text-base flex items-center justify-center">
-                  {top3[1].initials}
-                </div>
-                <p className="mt-2 text-[13px] font-bold text-slate-900 truncate max-w-full">
-                  {top3[1].shortName}
-                </p>
-                <p className="text-[11px] font-medium text-slate-500 tabular-nums">
-                  {top3[1].points} poin
-                </p>
-                <div className="mt-2.5 w-full h-15 rounded-t-xl bg-[#D5DEEE] flex items-center justify-center font-display text-lg font-extrabold text-slate-900">
-                  2
-                </div>
-              </div>
-            )}
+          {error && (
+            <div className="rounded-2xl bg-rose-50 border border-rose-200 p-3.5 flex items-center gap-2 text-xs text-rose-700">
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>{error}</span>
+            </div>
+          )}
 
-            {/* #1 Center */}
-            {top3[0] && (
-              <div className="flex flex-col items-center">
-                <div className="w-[62px] h-[62px] rounded-full bg-[#FDBA74] text-slate-900 font-display font-extrabold text-lg flex items-center justify-center">
-                  {top3[0].initials}
-                </div>
-                <p className="mt-2 text-[13px] font-bold text-slate-900 truncate max-w-full">
-                  {top3[0].shortName}
-                </p>
-                <p className="text-[11px] font-medium text-slate-500 tabular-nums">
-                  {top3[0].points} poin
-                </p>
-                <div className="mt-2.5 w-full h-21 rounded-t-xl bg-[#315FE5] flex items-center justify-center font-display text-xl font-extrabold text-white shadow-md shadow-[#315FE5]/25">
-                  1
-                </div>
-              </div>
-            )}
-
-            {/* #3 Right */}
-            {top3[2] && (
-              <div className="flex flex-col items-center">
-                <div className="w-12 h-12 rounded-full bg-[#A5B4FC] text-slate-900 font-display font-extrabold text-sm flex items-center justify-center">
-                  {top3[2].initials}
-                </div>
-                <p className="mt-2 text-[13px] font-bold text-slate-900 truncate max-w-full">
-                  {top3[2].shortName}
-                </p>
-                <p className="text-[11px] font-medium text-slate-500 tabular-nums">
-                  {top3[2].points} poin
-                </p>
-                <div className="mt-2.5 w-full h-11 rounded-t-xl bg-[#D5DEEE] flex items-center justify-center font-display text-lg font-extrabold text-slate-900">
-                  3
-                </div>
-              </div>
-            )}
-          </section>
-
-          {/* Remaining List (#4+) */}
-          <section aria-label="Daftar peringkat" className="space-y-2">
-            {restList.map((entry, idx) => {
-              const rank = idx + 4;
-              const delta = entry.rankChange;
-              const deltaText =
-                delta > 0 ? `▲${delta}` : delta < 0 ? `▼${Math.abs(delta)}` : '—';
-              const deltaClass =
-                delta > 0
-                  ? 'text-emerald-600'
-                  : delta < 0
-                    ? 'text-rose-500'
-                    : 'text-slate-400';
-
-              return (
-                <div
-                  key={entry.id}
-                  className={`rounded-[14px] px-3.5 py-3 border flex items-center gap-2.5 shadow-[0_2px_8px_rgba(15,23,42,0.03)] ${
-                    entry.isCurrentUser
-                      ? 'bg-[#EFF4FF] border-[#315FE5]'
-                      : 'bg-white border-slate-200/80'
-                  }`}
-                >
-                  <span className="w-6 text-xs font-bold text-slate-500 tabular-nums shrink-0">
-                    {rank}
-                  </span>
-
-                  <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-display font-bold text-xs flex items-center justify-center shrink-0">
-                    {entry.initials}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-bold text-slate-900 truncate">
-                      {entry.name}
-                      {entry.isCurrentUser ? ' (kamu)' : ''}
+          {loading ? (
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-6 text-center text-xs text-slate-500">
+              Memuat klasemen kelas…
+            </div>
+          ) : (
+            <>
+              <section
+                aria-label="Tiga besar"
+                className="pt-2 grid grid-cols-3 gap-2.5 items-end text-center"
+              >
+                {top3[1] && (
+                  <div className="flex flex-col items-center">
+                    <div className="w-[52px] h-[52px] rounded-full bg-[#5EEAD4] text-slate-900 font-display font-extrabold text-base flex items-center justify-center">
+                      {top3[1].initials}
+                    </div>
+                    <p className="mt-2 text-[13px] font-bold text-slate-900 truncate max-w-full">
+                      {top3[1].shortName}
                     </p>
-                    {entry.subtitle && (
-                      <p className="text-[11px] text-slate-500 truncate">{entry.subtitle}</p>
-                    )}
+                    <p className="text-[11px] font-medium text-slate-500 tabular-nums">
+                      {top3[1].points} poin
+                    </p>
+                    <div className="mt-2.5 w-full h-15 rounded-t-xl bg-[#D5DEEE] flex items-center justify-center font-display text-lg font-extrabold text-slate-900">
+                      2
+                    </div>
                   </div>
+                )}
 
-                  <span className={`text-[11px] font-bold tabular-nums shrink-0 ${deltaClass}`}>
-                    {deltaText}
-                  </span>
+                {top3[0] && (
+                  <div className="flex flex-col items-center">
+                    <div className="w-[62px] h-[62px] rounded-full bg-[#FDBA74] text-slate-900 font-display font-extrabold text-lg flex items-center justify-center">
+                      {top3[0].initials}
+                    </div>
+                    <p className="mt-2 text-[13px] font-bold text-slate-900 truncate max-w-full">
+                      {top3[0].shortName}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-500 tabular-nums">
+                      {top3[0].points} poin
+                    </p>
+                    <div className="mt-2.5 w-full h-21 rounded-t-xl bg-[#315FE5] flex items-center justify-center font-display text-xl font-extrabold text-white shadow-md shadow-[#315FE5]/25">
+                      1
+                    </div>
+                  </div>
+                )}
 
-                  <span className="w-10 text-right font-display text-sm font-extrabold text-slate-900 tabular-nums shrink-0">
-                    {entry.points}
-                  </span>
-                </div>
-              );
-            })}
-          </section>
+                {top3[2] && (
+                  <div className="flex flex-col items-center">
+                    <div className="w-12 h-12 rounded-full bg-[#A5B4FC] text-slate-900 font-display font-extrabold text-sm flex items-center justify-center">
+                      {top3[2].initials}
+                    </div>
+                    <p className="mt-2 text-[13px] font-bold text-slate-900 truncate max-w-full">
+                      {top3[2].shortName}
+                    </p>
+                    <p className="text-[11px] font-medium text-slate-500 tabular-nums">
+                      {top3[2].points} poin
+                    </p>
+                    <div className="mt-2.5 w-full h-11 rounded-t-xl bg-[#D5DEEE] flex items-center justify-center font-display text-lg font-extrabold text-slate-900">
+                      3
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <section aria-label="Daftar peringkat" className="space-y-2">
+                {restList.map((entry, idx) => {
+                  const rank = idx + 4;
+                  return (
+                    <div
+                      key={entry.id}
+                      className={`rounded-[14px] px-3.5 py-3 border flex items-center gap-2.5 shadow-[0_2px_8px_rgba(15,23,42,0.03)] ${
+                        entry.isCurrentUser
+                          ? 'bg-[#EFF4FF] border-[#315FE5]'
+                          : 'bg-white border-slate-200/80'
+                      }`}
+                    >
+                      <span className="w-6 text-xs font-bold text-slate-500 tabular-nums shrink-0">
+                        {rank}
+                      </span>
+
+                      <div className="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                        {entry.initials}
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-bold text-slate-900 truncate">
+                          {entry.name}
+                          {entry.isCurrentUser ? ' (kamu)' : ''}
+                        </p>
+                        {entry.subtitle && (
+                          <p className="text-[11px] text-slate-500 truncate">{entry.subtitle}</p>
+                        )}
+                      </div>
+
+                      <span className="w-12 text-right font-display text-sm font-extrabold text-slate-900 tabular-nums shrink-0">
+                        {entry.points}
+                      </span>
+                    </div>
+                  );
+                })}
+              </section>
+            </>
+          )}
         </motion.main>
 
-        {/* Pinned Current Position Card */}
         {myEntry && (
           <div className="sticky bottom-16 z-30 px-4 pb-3 pt-1.5 bg-gradient-to-t from-[#F4F6FB] via-[#F4F6FB]/95 to-transparent">
             <div className="rounded-[14px] bg-slate-900 text-white px-4 py-3.5 shadow-lg flex items-center justify-between gap-2.5">

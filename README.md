@@ -11,7 +11,7 @@ Dikembangkan oleh Program Studi **Pendidikan Teknologi Informasi, Universitas Nu
 | Peran | Nama Mahasiswa | NIM |
 | :--- | :--- | :--- |
 | **Ketua Kelompok** | *(Isi Nama Ketua Kelompok)* | *(Isi NIM)* |
-| Anggota 1 | *(Isi Nama Anggota 1)* | *(Isi NIM)* |
+| Anggota 1 | *(Isi Nama Luki 1)* | *(Isi NIM)* |
 | Anggota 2 | *(Isi Nama Anggota 2)* | *(Isi NIM)* |
 | Anggota 3 | *(Isi Nama Anggota 3)* | *(Isi NIM)* |
 

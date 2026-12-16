@@ -3,10 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   Award,
-  Flame,
+  BookOpenCheck,
   LogOut,
   Music,
-  RotateCcw,
   Sparkles,
   Target,
   Trophy,
@@ -18,12 +17,13 @@ import { MobileShell } from '../components/MobileShell';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { useAudioSettings } from '../hooks/useAudioSettings';
 import { useStudentState } from '../hooks/useStudentState';
+import { clearAuthSession, getInitials, mobileApi } from '../services/api';
 import { audioManager } from '../services/audioManager';
-import { gameService } from '../services/gameService';
+import { TEAM_META } from '../services/gameService';
 
 export const ProfilPage: React.FC = () => {
   const navigate = useNavigate();
-  const { student, refreshAll } = useStudentState();
+  const { siswa, beranda } = useStudentState();
   const {
     settings: audioSettings,
     updateSettings: updateAudioSettings,
@@ -32,19 +32,36 @@ export const ProfilPage: React.FC = () => {
     toggleMuteAll,
   } = useAudioSettings();
   const [confirmLogout, setConfirmLogout] = useState(false);
-  const [resetNotice, setResetNotice] = useState(false);
+  const [myRank, setMyRank] = useState<number>(1);
+  const [weeklyPoints, setWeeklyPoints] = useState<number>(0);
+  const [monthlyPoints, setMonthlyPoints] = useState<number>(0);
 
   useEffect(() => {
     void audioManager.playBgm('home');
+    void mobileApi
+      .peringkat('minggu')
+      .then((res) => {
+        const me = res.siswa.find((s) => s.saya);
+        if (me) {
+          setMyRank(me.peringkat);
+          setWeeklyPoints(me.poin);
+        }
+      })
+      .catch(() => {});
+    void mobileApi
+      .peringkat('bulan')
+      .then((res) => {
+        const me = res.siswa.find((s) => s.saya);
+        if (me) setMonthlyPoints(me.poin);
+      })
+      .catch(() => {});
   }, []);
 
-  const handleResetDemo = () => {
-    audioManager.playSfx('click');
-    gameService.resetAllDemoData();
-    refreshAll();
-    setResetNotice(true);
-    window.setTimeout(() => setResetNotice(false), 2500);
-  };
+  const displayName = siswa?.nama ?? 'Siswa DOLAN';
+  const initials = getInitials(displayName);
+  const myTeam = siswa?.tim ? TEAM_META[siswa.tim] : TEAM_META.A;
+  const accuracy = beranda?.statistik.akurasi ?? 0;
+  const latihanSelesai = beranda?.statistik.latihanSelesai ?? 0;
 
   return (
     <MobileShell theme="light" withBottomNav>
@@ -54,68 +71,64 @@ export const ProfilPage: React.FC = () => {
         transition={{ duration: 0.22 }}
         className="px-4 pt-5 pb-6 space-y-5"
       >
-        {/* Profile Card */}
         <section className="rounded-3xl bg-[#315FE5] text-white p-5 shadow-lg shadow-[#315FE5]/25">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-white/20 text-white font-display font-extrabold text-xl flex items-center justify-center shrink-0">
-              {student.initials}
+              {initials}
             </div>
             <div className="min-w-0">
-              <h1 className="font-display text-xl font-bold truncate">{student.name}</h1>
+              <h1 className="font-display text-xl font-bold truncate">{displayName}</h1>
               <p className="text-xs text-blue-100 mt-0.5">
-                {student.className} · {student.school}
+                {siswa?.kelas ?? 'Kelas'} · {myTeam.name}
               </p>
               <p className="text-[11px] font-mono text-blue-100/90 mt-1 tabular-nums">
-                NIS {student.nis}
+                ID Siswa #{siswa?.id ?? '-'}
               </p>
             </div>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5">
             <div className="rounded-2xl bg-white/15 p-3">
-              <p className="text-[11px] text-blue-100">Total poin kumulatif</p>
+              <p className="text-[11px] text-blue-100">Poin 30 hari terakhir</p>
               <p className="font-display text-xl font-extrabold tabular-nums mt-0.5">
-                {student.totalPoints.toLocaleString('id-ID')}
+                {monthlyPoints.toLocaleString('id-ID')}
               </p>
             </div>
             <div className="rounded-2xl bg-white/15 p-3">
               <p className="text-[11px] text-blue-100">Poin minggu ini</p>
               <p className="font-display text-xl font-extrabold text-[#5EEAD4] tabular-nums mt-0.5">
-                {student.weeklyPoints}
+                {weeklyPoints}
               </p>
             </div>
           </div>
         </section>
 
-        {/* Stats Summary */}
         <section className="grid grid-cols-3 gap-2.5">
           <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 text-center">
             <Trophy className="w-5 h-5 text-[#F97316] mx-auto" />
             <p className="mt-1.5 font-display text-lg font-bold text-slate-900 tabular-nums">
-              #{student.rank}
+              #{myRank}
             </p>
             <p className="text-[11px] text-slate-500">Peringkat</p>
           </div>
           <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 text-center">
             <Target className="w-5 h-5 text-[#315FE5] mx-auto" />
             <p className="mt-1.5 font-display text-lg font-bold text-slate-900 tabular-nums">
-              {student.accuracy}%
+              {accuracy}%
             </p>
             <p className="text-[11px] text-slate-500">Akurasi</p>
           </div>
           <div className="rounded-2xl bg-white border border-slate-200/80 p-3.5 text-center">
-            <Flame className="w-5 h-5 text-teal-600 mx-auto" />
+            <BookOpenCheck className="w-5 h-5 text-teal-600 mx-auto" />
             <p className="mt-1.5 font-display text-lg font-bold text-slate-900 tabular-nums">
-              {student.streakDays} hari
+              {latihanSelesai}
             </p>
-            <p className="text-[11px] text-slate-500">Beruntun</p>
+            <p className="text-[11px] text-slate-500">Latihan</p>
           </div>
         </section>
 
-        {/* PWA Install */}
         <PWAInstallButton variant="banner" />
 
-        {/* Audio Control Settings */}
         <section
           aria-label="Pengaturan Audio"
           className="rounded-2xl bg-white border border-slate-200/80 p-4 space-y-4"
@@ -141,9 +154,7 @@ export const ProfilPage: React.FC = () => {
               type="button"
               onClick={() => {
                 toggleMuteAll();
-                if (audioSettings.muted) {
-                  audioManager.playSfx('click');
-                }
+                if (audioSettings.muted) audioManager.playSfx('click');
               }}
               className={`min-h-[34px] px-3 rounded-xl text-xs font-bold border transition-colors ${
                 audioSettings.muted
@@ -157,7 +168,6 @@ export const ProfilPage: React.FC = () => {
 
           <div className="h-px bg-slate-100" />
 
-          {/* Backsound Toggle + Slider */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-xs font-semibold text-slate-700">
@@ -199,7 +209,6 @@ export const ProfilPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Sound Effect Toggle + Slider */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-xs font-semibold text-slate-700">
@@ -211,9 +220,7 @@ export const ProfilPage: React.FC = () => {
                 onClick={() => {
                   const willEnable = !audioSettings.sfxEnabled;
                   toggleSfx();
-                  if (willEnable) {
-                    audioManager.playSfx('select');
-                  }
+                  if (willEnable) audioManager.playSfx('select');
                 }}
                 aria-pressed={audioSettings.sfxEnabled}
                 className={`min-w-[54px] min-h-[30px] px-2.5 rounded-full text-[11px] font-bold transition-colors ${
@@ -247,7 +254,6 @@ export const ProfilPage: React.FC = () => {
           </div>
         </section>
 
-        {/* App Info & Actions */}
         <section className="rounded-2xl bg-white border border-slate-200/80 divide-y divide-slate-100 overflow-hidden">
           <div className="p-4 flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-blue-50 text-[#315FE5] flex items-center justify-center shrink-0">
@@ -256,24 +262,10 @@ export const ProfilPage: React.FC = () => {
             <div className="min-w-0">
               <p className="text-xs font-bold text-slate-900">DOLAN · ASALink Arena</p>
               <p className="text-[11px] text-slate-500">
-                Pendidikan Teknologi Informasi · Universitas Nurul Huda
+                Terhubung ke DOLAN REST API
               </p>
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={handleResetDemo}
-            className="w-full min-h-[52px] px-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors"
-          >
-            <span className="flex items-center gap-3 text-sm font-semibold text-slate-700">
-              <RotateCcw className="w-4 h-4 text-slate-500" />
-              Reset progres demo lokal
-            </span>
-            {resetNotice && (
-              <span className="text-xs font-semibold text-teal-600">Direset</span>
-            )}
-          </button>
         </section>
 
         <button
@@ -282,10 +274,10 @@ export const ProfilPage: React.FC = () => {
             audioManager.playSfx('click');
             setConfirmLogout(true);
           }}
-          className="w-full min-h-[50px] rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-display font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+          className="w-full min-h-[50px] rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-display font-bold text-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
-          Keluar
+          Keluar akun siswa
         </button>
 
         {confirmLogout && (
@@ -297,10 +289,10 @@ export const ProfilPage: React.FC = () => {
             <div className="w-full max-w-xs rounded-3xl bg-white p-5 shadow-2xl space-y-4">
               <div>
                 <h2 className="font-display font-bold text-base text-slate-900">
-                  Keluar dari sesi siswa?
+                  Keluar dari akun siswa?
                 </h2>
                 <p className="mt-1 text-xs text-slate-500">
-                  Kamu akan kembali ke layar pembuka DOLAN. Progres latihanmu tetap tersimpan.
+                  Kamu akan kembali ke halaman masuk untuk memilih kelas atau NIS lain.
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-2.5">
@@ -310,7 +302,7 @@ export const ProfilPage: React.FC = () => {
                     audioManager.playSfx('click');
                     setConfirmLogout(false);
                   }}
-                  className="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs"
+                  className="min-h-[44px] rounded-xl bg-slate-100 text-slate-700 font-semibold text-xs cursor-pointer"
                 >
                   Batal
                 </button>
@@ -319,9 +311,10 @@ export const ProfilPage: React.FC = () => {
                   onClick={() => {
                     audioManager.playSfx('click');
                     void audioManager.stopBgm();
-                    navigate('/', { replace: true });
+                    clearAuthSession();
+                    navigate('/masuk', { replace: true });
                   }}
-                  className="min-h-[44px] rounded-xl bg-rose-600 text-white font-semibold text-xs"
+                  className="min-h-[44px] rounded-xl bg-rose-600 text-white font-semibold text-xs cursor-pointer"
                 >
                   Ya, keluar
                 </button>
