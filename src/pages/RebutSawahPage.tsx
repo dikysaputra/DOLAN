@@ -167,14 +167,31 @@ export const RebutSawahPage: React.FC = () => {
     setSelectedTile(tile);
   };
 
-  const handleConfirmTile = () => {
-    if (!selectedTile || !currentQuestion) return;
-    audioManager.playSfx('click');
-    setSelectedOpsiId(null);
-    setIsianInput('');
-    setSecondsLeft(currentQuestion.durasiDetik || 30);
-    questionStartRef.current = Date.now();
-    setPhase('team-discussion');
+  const handleConfirmTile = async () => {
+    if (!sesiId || !selectedTile || !currentQuestion || submitting) return;
+    setSubmitting(true);
+    setError(null);
+    try {
+      const locked = await mobileApi.pilihPetak(sesiId, {
+        baris: selectedTile.row + 1,
+        kolom: selectedTile.col + 1,
+      });
+      setGrid(gameService.mapPetakToGrid(locked.petak));
+      setTimSkor(locked.timSkor);
+      audioManager.playSfx('click');
+      setSelectedOpsiId(null);
+      setIsianInput('');
+      setSecondsLeft(currentQuestion.durasiDetik || 30);
+      questionStartRef.current = Date.now();
+      setPhase('team-discussion');
+    } catch (err) {
+      audioManager.playSfx('error');
+      setError(err instanceof ApiError ? err.message : 'Petak tidak dapat dipilih.');
+      setSelectedTile(null);
+      void loadData();
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleSubmitTeamAnswer = async () => {
@@ -354,16 +371,16 @@ export const RebutSawahPage: React.FC = () => {
 
               <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-300">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded bg-[#2F5FE8]" /> A Komering
+                  <span className="w-3 h-3 rounded bg-[#E5484D]" /> A Komering
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded bg-[#F97316]" /> B Ogan
+                  <span className="w-3 h-3 rounded bg-[#3E63DD]" /> B Ogan
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded bg-teal-500" /> C Musi
+                  <span className="w-3 h-3 rounded bg-[#30A46C]" /> C Musi
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="w-3 h-3 rounded bg-pink-500" /> D Lematang
+                  <span className="w-3 h-3 rounded bg-[#F5A524]" /> D Lematang
                 </span>
                 <span className="inline-flex items-center gap-1 text-[#5EEAD4]">
                   <Sprout className="w-3.5 h-3.5" /> Tunas
@@ -382,19 +399,21 @@ export const RebutSawahPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  disabled={!selectedTile || availableCoords.size === 0}
-                  onClick={handleConfirmTile}
+                  disabled={!selectedTile || availableCoords.size === 0 || submitting}
+                  onClick={() => void handleConfirmTile()}
                   className={`flex-1 min-h-[50px] rounded-2xl font-display font-bold text-sm transition-all ${
-                    selectedTile
+                    selectedTile && !submitting
                       ? 'bg-[#F97316] hover:bg-[#EA580C] text-white shadow-lg shadow-[#F97316]/30 active:scale-[0.98] cursor-pointer'
                       : 'bg-white/10 text-slate-400 cursor-not-allowed'
                   }`}
                 >
-                  {availableCoords.size === 0
-                    ? 'Semua petak penuh'
-                    : selectedTile
-                      ? `Tanam di Petak ${selectedTile.coordLabel} · ${selectedTile.points} poin`
-                      : 'Pilih petak dulu'}
+                  {submitting
+                    ? 'Mengunci petak…'
+                    : availableCoords.size === 0
+                      ? 'Semua petak penuh'
+                      : selectedTile
+                        ? `Tanam di Petak ${selectedTile.coordLabel} · ${selectedTile.points} poin`
+                        : 'Pilih petak dulu'}
                 </button>
               </div>
             </motion.div>

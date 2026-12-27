@@ -157,6 +157,13 @@ export const mobileApi = {
     return request<ApiPetakSesiResponse>('GET', `/mobile/sesi/${sesiId}/petak`);
   },
 
+  pilihPetak(
+    sesiId: number,
+    payload: { baris: number; kolom: number }
+  ): Promise<ApiPetakSesiResponse> {
+    return request<ApiPetakSesiResponse>('POST', `/mobile/sesi/${sesiId}/petak/pilih`, payload);
+  },
+
   rebutPetak(
     sesiId: number,
     payload: {

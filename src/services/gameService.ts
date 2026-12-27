@@ -10,14 +10,15 @@ const STORAGE_KEYS = {
   NOTIFICATIONS: 'dolan_notifications_v1',
 } as const;
 
+// Disamakan dengan warnaTim di web (tokens.js) agar konsisten di smartboard dan HP.
 export const TEAM_META: Record<
   TeamId,
   { id: TeamId; name: string; shortLabel: string; bgClass: string; colorHex: string }
 > = {
-  A: { id: 'A', name: 'Tim Komering', shortLabel: 'A', bgClass: 'bg-[#2F5FE8]', colorHex: '#2F5FE8' },
-  B: { id: 'B', name: 'Tim Ogan', shortLabel: 'B', bgClass: 'bg-[#F97316]', colorHex: '#F97316' },
-  C: { id: 'C', name: 'Tim Musi', shortLabel: 'C', bgClass: 'bg-teal-500', colorHex: '#14B8A6' },
-  D: { id: 'D', name: 'Tim Lematang', shortLabel: 'D', bgClass: 'bg-pink-500', colorHex: '#EC4899' },
+  A: { id: 'A', name: 'Tim Komering', shortLabel: 'A', bgClass: 'bg-[#E5484D]', colorHex: '#E5484D' },
+  B: { id: 'B', name: 'Tim Ogan', shortLabel: 'B', bgClass: 'bg-[#3E63DD]', colorHex: '#3E63DD' },
+  C: { id: 'C', name: 'Tim Musi', shortLabel: 'C', bgClass: 'bg-[#30A46C]', colorHex: '#30A46C' },
+  D: { id: 'D', name: 'Tim Lematang', shortLabel: 'D', bgClass: 'bg-[#F5A524]', colorHex: '#F5A524' },
 };
 
 function safeReadStorage<T>(key: string, fallback: T): T {
@@ -55,8 +56,9 @@ export const gameService = {
         row: r,
         col: c,
         coordLabel: `${r + 1}-${c + 1}`,
-        points: 10,
+        points: r === 2 && c === 2 ? 500 : 100,
         owner: null,
+        lockedByTeam: null,
         isLumbung: r === 2 && c === 2,
       }))
     );
@@ -71,15 +73,16 @@ export const gameService = {
           coordLabel: `${item.baris}-${item.kolom}`,
           points: item.nilai,
           owner: item.timPemilik,
-          isLumbung: item.nilai >= 50 || (r === 2 && c === 2),
+          lockedByTeam: item.timKunci ?? null,
+          isLumbung: item.nilai >= 500 || (r === 2 && c === 2),
         };
       }
     }
     return grid;
   },
 
-  // Jika tim belum punya petak sama sekali, semua petak kosong boleh dipilih.
-  // Setelah tim memiliki minimal 1 petak, pilih petak kosong yang bersebelahan.
+  // Jika tim belum punya petak sama sekali, semua petak kosong & tidak dikunci tim lain boleh dipilih.
+  // Setelah tim memiliki minimal 1 petak, pilih petak kosong bersebelahan yang tidak dikunci tim lain.
   getAdjacentAvailableCoords(grid: GridTile[][], teamId: TeamId): Set<string> {
     const available = new Set<string>();
     const dirs = [
@@ -88,6 +91,9 @@ export const gameService = {
       [0, -1],
       [0, 1],
     ];
+
+    const bisaDipilih = (tile: GridTile) =>
+      tile.owner === null && (!tile.lockedByTeam || tile.lockedByTeam === teamId);
 
     let hasOwnedTile = false;
     for (let r = 0; r < grid.length; r++) {
@@ -102,7 +108,7 @@ export const gameService = {
               nr < grid.length &&
               nc >= 0 &&
               nc < grid[nr].length &&
-              grid[nr][nc].owner === null
+              bisaDipilih(grid[nr][nc])
             ) {
               available.add(`${nr}-${nc}`);
             }
@@ -111,10 +117,10 @@ export const gameService = {
       }
     }
 
-    if (!hasOwnedTile) {
+    if (!hasOwnedTile || available.size === 0) {
       for (let r = 0; r < grid.length; r++) {
         for (let c = 0; c < grid[r].length; c++) {
-          if (grid[r][c].owner === null) {
+          if (bisaDipilih(grid[r][c])) {
             available.add(`${r}-${c}`);
           }
         }

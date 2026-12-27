@@ -111,6 +111,7 @@ export interface GridTile {
   coordLabel: string;
   points: number;
   owner: TeamId | null;
+  lockedByTeam?: TeamId | null;
   isLumbung?: boolean;
 }
 
@@ -286,6 +287,7 @@ export interface ApiPetakRow {
   kolom: number;
   nilai: number;
   timPemilik: TeamId | null;
+  timKunci?: TeamId | null;
 }
 
 export interface ApiTimSkor {
@@ -309,6 +311,7 @@ export interface ApiRebutPetakResponse {
   poinSoal: number;
   nilaiPetak: number;
   petakDirebut: boolean;
+  semuaTerisi?: boolean;
   petak: ApiPetakRow[];
   timSkor: ApiTimSkor[];
 }

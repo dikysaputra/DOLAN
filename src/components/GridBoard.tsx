@@ -1,5 +1,5 @@
 import React from 'react';
-import { Sprout, Wheat } from 'lucide-react';
+import { Lock, Sprout, Wheat } from 'lucide-react';
 import type { GridTile, TeamId } from '../types';
 
 interface GridBoardProps {
@@ -11,10 +11,10 @@ interface GridBoardProps {
 }
 
 const TEAM_COLORS: Record<TeamId, { bg: string; text: string; circleBg: string }> = {
-  A: { bg: 'bg-[#2F5FE8]', text: 'text-white', circleBg: 'bg-white text-[#2F5FE8]' },
-  B: { bg: 'bg-[#F97316]', text: 'text-white', circleBg: 'bg-white text-[#F97316]' },
-  C: { bg: 'bg-teal-500', text: 'text-white', circleBg: 'bg-white text-teal-700' },
-  D: { bg: 'bg-pink-500', text: 'text-white', circleBg: 'bg-white text-pink-700' },
+  A: { bg: 'bg-[#E5484D]', text: 'text-white', circleBg: 'bg-white text-[#E5484D]' },
+  B: { bg: 'bg-[#3E63DD]', text: 'text-white', circleBg: 'bg-white text-[#3E63DD]' },
+  C: { bg: 'bg-[#30A46C]', text: 'text-white', circleBg: 'bg-white text-[#30A46C]' },
+  D: { bg: 'bg-[#F5A524]', text: 'text-[#10112F]', circleBg: 'bg-white text-[#9A5B00]' },
 };
 
 export const GridBoard: React.FC<GridBoardProps> = ({
@@ -56,6 +56,19 @@ export const GridBoard: React.FC<GridBoardProps> = ({
             );
           }
 
+          if (tile.lockedByTeam && !isAvailable) {
+            return (
+              <div
+                key={coordKey}
+                className="min-h-[58px] rounded-xl bg-white/8 border-2 border-dashed border-amber-400/70 p-1 flex flex-col items-center justify-center text-amber-200"
+                aria-label={`Petak ${tile.coordLabel} sedang dipilih Tim ${tile.lockedByTeam}`}
+              >
+                <Lock className="w-3.5 h-3.5 shrink-0" />
+                <span className="text-[9px] font-bold mt-0.5">Tim {tile.lockedByTeam}</span>
+              </div>
+            );
+          }
+
           if (tile.isLumbung) {
             return (
               <button
@@ -67,7 +80,7 @@ export const GridBoard: React.FC<GridBoardProps> = ({
                   isSelected
                     ? 'bg-amber-400 text-[#0F0F2E] ring-3 ring-white scale-[1.04]'
                     : isAvailable
-                      ? 'bg-amber-400/90 text-[#0F0F2E] border-2 border-dashed border-white hover:bg-amber-300 active:scale-95'
+                      ? 'bg-amber-400/90 text-[#0F0F2E] border-2 border-dashed border-white hover:bg-amber-300 active:scale-95 cursor-pointer'
                       : 'bg-amber-400/25 text-amber-200 border border-amber-400/50 cursor-not-allowed'
                 }`}
                 aria-label={`Lumbung ${tile.coordLabel}, ${tile.points} poin`}
@@ -88,7 +101,7 @@ export const GridBoard: React.FC<GridBoardProps> = ({
                 type="button"
                 disabled={disabled}
                 onClick={() => onSelectTile(tile)}
-                className={`min-h-[58px] rounded-xl p-1 flex flex-col items-center justify-center transition-all active:scale-95 ${
+                className={`min-h-[58px] rounded-xl p-1 flex flex-col items-center justify-center transition-all active:scale-95 cursor-pointer ${
                   isSelected
                     ? 'bg-[#5EEAD4] text-[#0F0F2E] ring-3 ring-[#F97316] scale-[1.04] shadow-lg shadow-[#5EEAD4]/25'
                     : 'bg-[#5EEAD4]/12 text-[#5EEAD4] border-2 border-dashed border-[#5EEAD4]/75 hover:bg-[#5EEAD4]/20'
